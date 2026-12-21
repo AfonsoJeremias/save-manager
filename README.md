@@ -2,9 +2,9 @@
    
 # <img src="src/SaveManager/icon.png" height="55" align="center">&nbsp;Playnite Save Manager
 
-[![GitHub release date](https://img.shields.io/github/release-date/Jurangren/save-manager)](https://github.com/Jurangren/save-manager/releases)
-[![GitHub release (latest by date)](https://img.shields.io/github/v/release/Jurangren/save-manager)](https://github.com/Jurangren/save-manager/releases)
-[![GitHub download](https://img.shields.io/github/downloads/Jurangren/save-manager/total)](https://github-release-stats.ghostbyte.dev/Jurangren/save-manager)
+[![GitHub release date](https://img.shields.io/github/release-date/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
+[![GitHub release (latest by date)](https://img.shields.io/github/v/release/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
+[![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
 <br>
 
 [![Install](https://img.shields.io/badge/⬇_INSTALL_NOW-Click_to_Install_in_Playnite-6c5ce7?style=for-the-badge&logoColor=white)](https://playnite.link/addons.html#SaveManager)
@@ -12,6 +12,13 @@
 **[English]** | [中文](README_CN.md)
 
 </div>
+
+> [!NOTE]
+> **This repository is a fork** of the original **Save Manager** by [Jurangren](https://github.com/Jurangren/save-manager). All original features and credits belong to the original author.
+> - Official extension (Playnite add-on store): [https://playnite.link/addons.html#SaveManager](https://playnite.link/addons.html#SaveManager)
+> - Original repository: [Jurangren/save-manager](https://github.com/Jurangren/save-manager)
+>
+> This fork is currently at version **2.0.4** and adds the features listed in [What's added in this fork](#-whats-added-in-this-fork-204). The add-on store installs the **official** version only; to get the fork, install the `.pext` from this repository's [Releases](../../releases).
 
 &emsp;&emsp;A **save manager plugin** designed for the Playnite game library. Easily backup, restore, and manage your PC game saves, and never worry about losing or corrupting your saves again!
 
@@ -26,6 +33,52 @@
 - **📤 Import/Export**: Support importing/exporting save path configurations and external ZIP backup packages.
 - **🌍 Global Config**: Support exporting/importing all configurations for easy backup across machines.
 - **🧹 Auto Cleanup**: Automatically cleans up residual empty folders when deleting the last backup.
+
+## 🆕 What's added in this fork (2.0.4)
+
+Everything from the original plugin is kept; the following was added on top of it.
+
+### 🎮 Fullscreen mode
+- Dedicated menus for Playnite **Fullscreen** mode, designed for controller use (D-pad to navigate, confirm, back) instead of the Desktop window.
+- Quick backup, restore, delete backup, save locations, per-game options, game matching and global settings, all inside the Fullscreen UI.
+- Built-in **file and folder browser**, so the Windows file dialogs are not needed.
+- Not available in Fullscreen yet: cloud service setup (Rclone wizard), global export/import and typing backup notes. Use Desktop mode for those.
+
+### 🔌 Integration with themes and other extensions
+- Custom element for Fullscreen themes: `<ContentControl x:Name="SaveManager_GameButton"/>`.
+- URI actions: `playnite://savemanager/open/<gameId>`, `playnite://savemanager/backup/<gameId>`, `playnite://savemanager/restore/<gameId>` (restore asks for confirmation).
+- Public helpers on the plugin: `HasSaveConfig`, `HasBackups`, `IsBackupRunning`.
+
+### ⚡ Performance and safety
+- Automatic backup after a game exits now runs in the **background**, so Playnite no longer freezes with large save folders.
+- Manual backups show **real progress** and can be **cancelled**.
+- Backups are written to a temporary file first; a failure or cancel never destroys the previous backup.
+- **Free disk space** is checked before backup and restore.
+- Restore refuses paths that point outside the save folder (protection against malicious ZIP files).
+
+### 🎯 Per-game settings
+- **Auto backup**: use global setting / on / off, per game.
+- **Number of auto backups to keep**, per game.
+- **Ignore patterns** (`*` and `?`, e.g. `*.log`, `cache`, `shadercache`). Ignored files are also preserved when restoring.
+
+### 🐞 Game Matching fix
+- The list of games was silently limited to 100 entries; it now shows the whole library (virtualized) and has a **Refresh game list** button.
+
+### 🏷️ Status tags (optional)
+- `[SV]-Config`: the game has save paths configured.
+- `[SV]-Backup`: the game has at least one backup.
+- Disabled by default. Only these two tags are ever added or removed; your own tags are not touched.
+
+### 🚀 Startup
+- New option to run the startup config sync **in the background**, so Playnite opens without waiting for the cloud.
+
+### ☁️ Cloud
+- New **Dropbox** provider (through Rclone).
+
+### 🌍 Localization
+- Remaining hard-coded Chinese texts were moved to the language files, so English no longer shows Chinese strings.
+- New **Brazilian Portuguese (pt_BR)** translation.
+- Other bug fixes: `ShowSidebarButton` is now loaded from the saved settings, and importing the global config / deleting all data no longer leaves the cloud manager with a stale backup service.
 
 ## 📸 Screenshots
 
@@ -82,19 +135,19 @@ If you wish to **keep** certain local settings when restoring a save (e.g., reso
 
 ## 🛠️ Installation
 
-### Install from Playnite Add-on Database (Recommended)
+### Install the official version from the Playnite Add-on Database
 
 [![Install](https://img.shields.io/badge/⬇_INSTALL_NOW-Click_to_Install_in_Playnite-6c5ce7?style=for-the-badge&logoColor=white)](https://playnite.link/addons.html#SaveManager)
 
-> 👆 Click the button above to install directly, or follow the steps below to install manually from the add-on store:
+> 👆 This installs the **official** version (without this fork's additions). Or follow the steps below to install it from the add-on store:
 
 1. Open Playnite → Press `F9` or go to **Add-ons** → **Browse**.
 2. Search for **"Save Manager"**.
 3. Click **Install**.
 4. Restart Playnite.
 
-### Manual Installation
-1. Download the latest `.pext` plugin file from [Releases](../../releases).
+### Install this fork (manual)
+1. Download the latest `.pext` plugin file from this fork's [Releases](../../releases).
 2. Drag and drop it into the Playnite window or go to **Add-ons** -> **Install from file**.
 3. Restart Playnite.
 
@@ -116,6 +169,8 @@ Go to **Playnite Settings** → **Extensions** → **Save Manager**:
 - **Auto-backup Windows Notification**: Detailed Windows notification after background auto-backup completes.
 - **Global Management**: Supports exporting/importing full ZIP packages containing configurations and backups.
 - **Game Matching**: When importing from cloud backup, configure which local games the cloud game saves rely on.
+- **Run startup sync in the background** *(fork)*: Playnite starts without waiting for the cloud config sync.
+- **Add status tags** *(fork)*: adds `[SV]-Config` and `[SV]-Backup` tags to games.
 - **Sync Config Before Game Start**: Will pull the SaveManager configuration from the cloud before the game starts, and check if there are newer backups in the cloud.
   - **Note**: Enabling this feature will increase game startup time. Restoring backups requires waiting for background uploads to complete, otherwise, it may unconditionally pull the latest save from the cloud or cause save conflicts.
 - **Version Tracking**: When enabled, records the CRC32 checksum of each save as version information, providing a basis for automatically resolving save conflicts in the future.
@@ -126,6 +181,7 @@ Go to **Playnite Settings** → **Extensions** → **Save Manager**:
 The plugin supports multiple languages:
 - **English** (en_US)
 - **Simplified Chinese** (zh_CN)
+- **Brazilian Portuguese** (pt_BR) *(added in this fork)*
 
 The language will automatically switch based on Playnite settings.
 
@@ -146,6 +202,7 @@ The language will automatically switch based on Playnite settings.
 
 ## 🙏 Acknowledgments
 
+- **Jurangren**: [https://github.com/Jurangren/save-manager](https://github.com/Jurangren/save-manager) - Author of the original Save Manager, on which this fork is based.
 - **Playnite**: [https://playnite.link/](https://playnite.link/) - An excellent open-source game launcher.
 - **Rclone**: [https://rclone.org/](https://rclone.org/) - An excellent open-source cloud sync tool.
 - **SaveTracker**: [https://github.com/KrachDev/SaveTracker](https://github.com/KrachDev/SaveTracker) - Provided valuable reference and inspiration for the implementation of cloud sync features.

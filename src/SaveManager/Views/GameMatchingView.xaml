@@ -66,7 +66,7 @@
                                     <Setter.Value>
                                         <VisualBrush AlignmentX="Left" AlignmentY="Center" Stretch="None">
                                             <VisualBrush.Visual>
-                                                <Label Content="🔍 搜索配置或游戏..." Foreground="Gray" Padding="5,0,0,0"/>
+                                                <Label Content="{DynamicResource LOCSaveManagerSearchConfigOrGame}" Foreground="Gray" Padding="5,0,0,0"/>
                                             </VisualBrush.Visual>
                                         </VisualBrush>
                                     </Setter.Value>
@@ -100,7 +100,7 @@
                                         Command="{Binding DataContext.ToggleConfigSortCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                         Style="{StaticResource SortButtonStyle}"
                                         Margin="5,0,0,0"
-                                        ToolTip="点击排序"/>
+                                        ToolTip="{DynamicResource LOCSaveManagerClickToSort}"/>
                             </StackPanel>
                         </DataGridTemplateColumn.Header>
                         <DataGridTemplateColumn.CellTemplate>
@@ -108,9 +108,11 @@
                                 <StackPanel Margin="8,4">
                                     <TextBlock Text="{Binding ConfigGameName}" FontWeight="SemiBold"/>
                                     <TextBlock Opacity="0.6" FontSize="11">
-                                        <Run Text="{Binding SavePathCount, Mode=OneWay, StringFormat={}{0} 个路径}"/>
+                                        <Run Text="{Binding SavePathCount, Mode=OneWay}"/>
+                                        <Run Text="{DynamicResource LOCSaveManagerPathsSuffix}"/>
                                         <Run Text=" · "/>
-                                        <Run Text="{Binding BackupCount, Mode=OneWay, StringFormat={}{0} 个备份}"/>
+                                        <Run Text="{Binding BackupCount, Mode=OneWay}"/>
+                                        <Run Text="{DynamicResource LOCSaveManagerBackupsSuffix}"/>
                                     </TextBlock>
                                 </StackPanel>
                             </DataTemplate>
@@ -126,7 +128,7 @@
                                         Command="{Binding DataContext.ToggleStatusSortCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                         Style="{StaticResource SortButtonStyle}"
                                         Margin="5,0,0,0"
-                                        ToolTip="点击排序"/>
+                                        ToolTip="{DynamicResource LOCSaveManagerClickToSort}"/>
                             </StackPanel>
                         </DataGridTemplateColumn.Header>
                         <DataGridTemplateColumn.CellTemplate>
@@ -164,7 +166,7 @@
                                                             <Setter.Value>
                                                                 <VisualBrush AlignmentX="Left" AlignmentY="Center" Stretch="None">
                                                                     <VisualBrush.Visual>
-                                                                        <Label Content="搜索游戏..." Foreground="Gray" Padding="2,0,0,0" FontSize="11"/>
+                                                                        <Label Content="{DynamicResource LOCSaveManagerSearchGame}" Foreground="Gray" Padding="2,0,0,0" FontSize="11"/>
                                                                     </VisualBrush.Visual>
                                                                 </VisualBrush>
                                                             </Setter.Value>
@@ -178,9 +180,13 @@
                                     <!-- 下拉选择 -->
                                     <ComboBox Grid.Row="1"
                                               ItemsSource="{Binding AvailableGames}"
+                                              VirtualizingPanel.IsVirtualizing="True"
                                               SelectedItem="{Binding MatchedGame, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               DisplayMemberPath="Name"
                                               VerticalAlignment="Center">
+                                        <ComboBox.ItemsPanel>
+                                            <ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate>
+                                        </ComboBox.ItemsPanel>
                                         <ComboBox.ItemTemplate>
                                             <DataTemplate>
                                                 <TextBlock Text="{Binding Name}"/>
@@ -226,6 +232,9 @@
             <Button Content="{DynamicResource LOCSaveManagerGameMatchingAutoMatch}" 
                     Command="{Binding AutoMatchCommand}"
                     Padding="10,5" Margin="15,0,0,0"/>
+            <Button Content="{DynamicResource LOCSaveManagerRefreshGames}"
+                    Command="{Binding RefreshGamesCommand}"
+                    Padding="10,5" Margin="10,0,0,0"/>
         </StackPanel>
         
         <!-- 底部按钮（保存在右，取消在左） -->

@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text.RegularExpressions;
+using System.Threading;
 using Playnite.SDK;
 using SaveManager.Models;
 
@@ -33,6 +35,16 @@ namespace SaveManager.Services
         /// <summary>
         /// 获取当前全局备份根目录。
         /// </summary>
+        // Protege as coleções em memória; operações de arquivo usam fileLock para não travar leituras da interface.
+        private readonly object dataLock = new object();
+        private readonly object fileLock = new object();
+
+        /// <summary>Disparado sempre que configurações ou backups são gravados.</summary>
+        public event Action DataChanged;
+
+        private int runningOperations;
+        public bool IsBusy => runningOperations > 0;
+
         public string BackupsPath => GetEffectiveBackupRoot(Guid.Empty);
 
         /// <summary>
@@ -64,39 +76,42 @@ namespace SaveManager.Services
         /// </summary>
         private void LoadData()
         {
-            gameConfigs = new Dictionary<Guid, GameSaveConfig>();
-            gameBackups = new Dictionary<Guid, List<SaveBackup>>();
-            gameIdToConfigId = new Dictionary<Guid, Guid>();
-
-            try
+            lock (dataLock)
             {
-                if (File.Exists(configPath))
+                gameConfigs = new Dictionary<Guid, GameSaveConfig>();
+                gameBackups = new Dictionary<Guid, List<SaveBackup>>();
+                gameIdToConfigId = new Dictionary<Guid, Guid>();
+
+                try
                 {
-                    var json = File.ReadAllText(configPath);
-                    var data = Playnite.SDK.Data.Serialization.FromJson<SaveDataModelV2>(json);
-                    
-                    if (data != null)
+                    if (File.Exists(configPath))
                     {
-                        // 检查是否需要迁移
-                        if (data.Version < CurrentDataVersion || data.Version == 0)
+                        var json = File.ReadAllText(configPath);
+                        var data = Playnite.SDK.Data.Serialization.FromJson<SaveDataModelV2>(json);
+                        
+                        if (data != null)
                         {
-                            MigrateFromV1(json);
-                        }
-                        else
-                        {
-                            gameConfigs = data.GameConfigs ?? new Dictionary<Guid, GameSaveConfig>();
-                            gameBackups = data.GameBackups ?? new Dictionary<Guid, List<SaveBackup>>();
+                            // 检查是否需要迁移
+                            if (data.Version < CurrentDataVersion || data.Version == 0)
+                            {
+                                MigrateFromV1(json);
+                            }
+                            else
+                            {
+                                gameConfigs = data.GameConfigs ?? new Dictionary<Guid, GameSaveConfig>();
+                                gameBackups = data.GameBackups ?? new Dictionary<Guid, List<SaveBackup>>();
+                            }
                         }
                     }
                 }
-            }
-            catch (Exception ex)
-            {
-                logger.Error(ex, "Failed to load save manager data");
-            }
+                catch (Exception ex)
+                {
+                    logger.Error(ex, "Failed to load save manager data");
+                }
 
-            // 重建 GameId -> ConfigId 索引
-            RebuildGameIdIndex();
+                // 重建 GameId -> ConfigId 索引
+                RebuildGameIdIndex();
+            }
         }
 
         /// <summary>
@@ -279,21 +294,25 @@ namespace SaveManager.Services
         /// </summary>
         private void SaveData()
         {
-            try
+            lock (dataLock)
             {
-                var data = new SaveDataModelV2
+                try
                 {
-                    Version = CurrentDataVersion,
-                    GameConfigs = gameConfigs,
-                    GameBackups = gameBackups
-                };
-                var json = Playnite.SDK.Data.Serialization.ToJson(data, true);
-                File.WriteAllText(configPath, json);
+                    var data = new SaveDataModelV2
+                    {
+                        Version = CurrentDataVersion,
+                        GameConfigs = gameConfigs,
+                        GameBackups = gameBackups
+                    };
+                    var json = Playnite.SDK.Data.Serialization.ToJson(data, true);
+                    File.WriteAllText(configPath, json);
+                }
+                catch (Exception ex)
+                {
+                    logger.Error(ex, "Failed to save save manager data");
+                }
             }
-            catch (Exception ex)
-            {
-                logger.Error(ex, "Failed to save save manager data");
-            }
+            DataChanged?.Invoke();
         }
 
         #region 配置相关方法
@@ -303,14 +322,17 @@ namespace SaveManager.Services
         /// </summary>
         public GameSaveConfig GetGameConfig(Guid gameId)
         {
-            if (gameIdToConfigId.TryGetValue(gameId, out var configId))
+            lock (dataLock)
             {
-                if (gameConfigs.TryGetValue(configId, out var config))
+                if (gameIdToConfigId.TryGetValue(gameId, out var configId))
                 {
-                    return config;
+                    if (gameConfigs.TryGetValue(configId, out var config))
+                    {
+                        return config;
+                    }
                 }
+                return null;
             }
-            return null;
         }
 
         /// <summary>
@@ -318,11 +340,14 @@ namespace SaveManager.Services
         /// </summary>
         public GameSaveConfig GetConfigByConfigId(Guid configId)
         {
-            if (gameConfigs.TryGetValue(configId, out var config))
+            lock (dataLock)
             {
-                return config;
+                if (gameConfigs.TryGetValue(configId, out var config))
+                {
+                    return config;
+                }
+                return null;
             }
-            return null;
         }
 
         /// <summary>
@@ -330,7 +355,10 @@ namespace SaveManager.Services
         /// </summary>
         public List<GameSaveConfig> GetAllGameConfigs()
         {
-            return gameConfigs.Values.ToList();
+            lock (dataLock)
+            {
+                return gameConfigs.Values.ToList();
+            }
         }
 
         /// <summary>
@@ -338,9 +366,12 @@ namespace SaveManager.Services
         /// </summary>
         public GameSaveConfig GetConfigByGameName(string gameName)
         {
-            if (string.IsNullOrEmpty(gameName)) return null;
-            return gameConfigs.Values.FirstOrDefault(c => 
-                c.GameName != null && c.GameName.Equals(gameName, StringComparison.OrdinalIgnoreCase));
+            lock (dataLock)
+            {
+                if (string.IsNullOrEmpty(gameName)) return null;
+                return gameConfigs.Values.FirstOrDefault(c => 
+                    c.GameName != null && c.GameName.Equals(gameName, StringComparison.OrdinalIgnoreCase));
+            }
         }
 
         /// <summary>
@@ -348,23 +379,26 @@ namespace SaveManager.Services
         /// </summary>
         public void SaveGameConfig(GameSaveConfig config)
         {
-            config.UpdatedAt = DateTime.Now;
-            
-            // 确保 ConfigId 存在
-            if (config.ConfigId == Guid.Empty)
+            lock (dataLock)
             {
-                config.ConfigId = Guid.NewGuid();
-            }
+                config.UpdatedAt = DateTime.Now;
+                
+                // 确保 ConfigId 存在
+                if (config.ConfigId == Guid.Empty)
+                {
+                    config.ConfigId = Guid.NewGuid();
+                }
 
-            gameConfigs[config.ConfigId] = config;
-            
-            // 更新索引
-            foreach (var gameId in config.GameIds)
-            {
-                gameIdToConfigId[gameId] = config.ConfigId;
+                gameConfigs[config.ConfigId] = config;
+                
+                // 更新索引
+                foreach (var gameId in config.GameIds)
+                {
+                    gameIdToConfigId[gameId] = config.ConfigId;
+                }
+                
+                SaveData();
             }
-            
-            SaveData();
         }
 
         /// <summary>
@@ -372,8 +406,11 @@ namespace SaveManager.Services
         /// </summary>
         public void SaveAllConfigs()
         {
-            RebuildGameIdIndex();
-            SaveData();
+            lock (dataLock)
+            {
+                RebuildGameIdIndex();
+                SaveData();
+            }
         }
 
         /// <summary>
@@ -486,15 +523,18 @@ namespace SaveManager.Services
         /// </summary>
         public List<SaveBackup> GetBackupsByConfigId(Guid configId)
         {
-            if (gameBackups.TryGetValue(configId, out var backups))
+            lock (dataLock)
             {
-                // Latest 始终置顶，然后按创建时间降序排列
-                return backups
-                    .OrderByDescending(b => b.Name == "Latest")
-                    .ThenByDescending(b => b.CreatedAt)
-                    .ToList();
+                if (gameBackups.TryGetValue(configId, out var backups))
+                {
+                    // Latest 始终置顶，然后按创建时间降序排列
+                    return backups
+                        .OrderByDescending(b => b.Name == "Latest")
+                        .ThenByDescending(b => b.CreatedAt)
+                        .ToList();
+                }
+                return new List<SaveBackup>();
             }
-            return new List<SaveBackup>();
         }
 
         /// <summary>
@@ -560,21 +600,24 @@ namespace SaveManager.Services
         /// </summary>
         public void UpdateOrAddBackup(SaveBackup backup)
         {
-            if (!gameBackups.ContainsKey(backup.ConfigId))
+            lock (dataLock)
             {
-                gameBackups[backup.ConfigId] = new List<SaveBackup>();
+                if (!gameBackups.ContainsKey(backup.ConfigId))
+                {
+                    gameBackups[backup.ConfigId] = new List<SaveBackup>();
+                }
+
+                var existing = gameBackups[backup.ConfigId]
+                    .FirstOrDefault(b => b.Name == backup.Name);
+
+                if (existing != null)
+                {
+                    gameBackups[backup.ConfigId].Remove(existing);
+                }
+
+                gameBackups[backup.ConfigId].Add(backup);
+                SaveData();
             }
-
-            var existing = gameBackups[backup.ConfigId]
-                .FirstOrDefault(b => b.Name == backup.Name);
-
-            if (existing != null)
-            {
-                gameBackups[backup.ConfigId].Remove(existing);
-            }
-
-            gameBackups[backup.ConfigId].Add(backup);
-            SaveData();
         }
 
         /// <summary>
@@ -584,7 +627,17 @@ namespace SaveManager.Services
         /// <param name="gameName">游戏名称</param>
         /// <param name="description">备注</param>
         /// <param name="isAutoBackup">是否为自动备份（自动备份受数量限制，手动备份不受）</param>
-        public SaveBackup CreateBackup(Guid gameId, string gameName, string description = null, bool isAutoBackup = false)
+        public SaveBackup CreateBackup(Guid gameId, string gameName, string description = null, bool isAutoBackup = false, Action<string, int, int> onFile = null, CancellationToken token = default(CancellationToken))
+        {
+            lock (fileLock)
+            {
+                Interlocked.Increment(ref runningOperations);
+                try { return CreateBackupCore(gameId, gameName, description, isAutoBackup, onFile, token); }
+                finally { Interlocked.Decrement(ref runningOperations); }
+            }
+        }
+
+        private SaveBackup CreateBackupCore(Guid gameId, string gameName, string description, bool isAutoBackup, Action<string, int, int> onFile, CancellationToken token)
         {
             var config = GetGameConfig(gameId);
             if (config == null || config.SavePaths.Count == 0)
@@ -646,7 +699,7 @@ namespace SaveManager.Services
             backup.BackupFilePath = GetRelativeBackupPath(fullBackupPath);
 
             // 创建ZIP文件（包含备份信息）
-            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, description ?? "");
+            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, description ?? "", config.BackupExcludePatterns, onFile, token);
 
             // 获取文件大小
             var fileInfo = new FileInfo(fullBackupPath);
@@ -701,9 +754,7 @@ namespace SaveManager.Services
                 catch (Exception ex)
                 {
                     logger.Warn(ex, $"Failed to copy backup to Latest.zip for game {gameName}");
-                    playniteApi.Dialogs.ShowErrorMessage(
-                        $"Failed to update Latest.zip: {ex.Message}", 
-                        "Real-time Sync Error");
+                    NotifyError($"Failed to update Latest.zip: {ex.Message}");
                 }
             }
 
@@ -770,6 +821,16 @@ namespace SaveManager.Services
         /// <param name="gameName">游戏名称</param>
         /// <param name="baseVersionHistory">基础版本历史（可选）。如果提供，将继承此历史；否则从现有的 Latest.zip 继承。</param>
         public SaveBackup CreateRealtimeSyncSnapshot(Guid gameId, string gameName, List<string> baseVersionHistory = null)
+        {
+            lock (fileLock)
+            {
+                Interlocked.Increment(ref runningOperations);
+                try { return CreateRealtimeSyncSnapshotCore(gameId, gameName, baseVersionHistory); }
+                finally { Interlocked.Decrement(ref runningOperations); }
+            }
+        }
+
+        private SaveBackup CreateRealtimeSyncSnapshotCore(Guid gameId, string gameName, List<string> baseVersionHistory)
         {
             var config = GetGameConfig(gameId);
             if (config == null || config.SavePaths.Count == 0)
@@ -847,7 +908,7 @@ namespace SaveManager.Services
             backup.BackupFilePath = GetRelativeBackupPath(fullBackupPath);
 
             // 创建ZIP文件
-            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, backup.Description);
+            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, backup.Description, config.BackupExcludePatterns, null, CancellationToken.None);
 
             // 获取文件大小
             var fileInfo = new FileInfo(fullBackupPath);
@@ -886,15 +947,33 @@ namespace SaveManager.Services
         /// <summary>
         /// 创建ZIP备份文件
         /// </summary>
-        private void CreateZipBackup(List<SavePath> savePaths, string zipPath, string installDir, string emulatorDir, string gameName, string description)
+        private void CreateZipBackup(List<SavePath> savePaths, string zipPath, string installDir, string emulatorDir, string gameName, string description,
+            List<string> excludePatterns, Action<string, int, int> onFile, CancellationToken token)
         {
-            // 如果文件已存在则删除
-            if (File.Exists(zipPath))
+            // Lista os arquivos antes, para conhecer o tamanho total e reportar o progresso.
+            var files = new List<KeyValuePair<string, string>>();
+            foreach (var savePath in savePaths)
             {
-                File.Delete(zipPath);
+                var absolutePath = PathHelper.ResolvePath(savePath.Path, installDir, emulatorDir);
+                if (savePath.IsDirectory)
+                {
+                    CollectFiles(files, absolutePath, savePath.DisplayName, "", excludePatterns);
+                }
+                else
+                {
+                    files.Add(new KeyValuePair<string, string>(absolutePath, savePath.DisplayName));
+                }
             }
 
-            using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
+            EnsureFreeSpace(zipPath, files.Sum(f => new FileInfo(f.Key).Length));
+
+            // Grava num arquivo temporário: um erro ou cancelamento não destrói o backup anterior.
+            var tempPath = zipPath + ".tmp";
+            try
+            {
+            if (File.Exists(tempPath)) File.Delete(tempPath);
+
+            using (var zip = ZipFile.Open(tempPath, ZipArchiveMode.Create))
             {
                 // ------------- 1. 写入备份元数据 (backup_info.json) -------------
                 var infoEntry = zip.CreateEntry("backup_info.json");
@@ -911,19 +990,11 @@ namespace SaveManager.Services
                 }
                 // -----------------------------------------------------------
 
-                foreach (var savePath in savePaths)
+                for (int index = 0; index < files.Count; index++)
                 {
-                    var absolutePath = PathHelper.ResolvePath(savePath.Path, installDir, emulatorDir);
-
-                    if (savePath.IsDirectory)
-                    {
-                        AddDirectoryToZip(zip, absolutePath, savePath.DisplayName);
-                    }
-                    else
-                    {
-                        // 添加单个文件
-                        zip.CreateEntryFromFile(absolutePath, savePath.DisplayName);
-                    }
+                    token.ThrowIfCancellationRequested();
+                    onFile?.Invoke(files[index].Value, index + 1, files.Count);
+                    zip.CreateEntryFromFile(files[index].Key, files[index].Value);
                 }
 
                 // 添加路径映射文件（用于还原时确定原始路径）
@@ -939,34 +1010,90 @@ namespace SaveManager.Services
                     writer.Write(Playnite.SDK.Data.Serialization.ToJson(mapping, true));
                 }
             }
+
+                if (File.Exists(zipPath)) File.Replace(tempPath, zipPath, null);
+                else File.Move(tempPath, zipPath);
+            }
+            finally
+            {
+                if (File.Exists(tempPath)) File.Delete(tempPath);
+            }
         }
 
         /// <summary>
         /// 递归添加目录到ZIP
         /// </summary>
-        private void AddDirectoryToZip(ZipArchive zip, string sourceDir, string entryPrefix)
+        private void CollectFiles(List<KeyValuePair<string, string>> files, string sourceDir, string entryPrefix, string relativeDir, List<string> excludePatterns)
         {
             foreach (var file in Directory.GetFiles(sourceDir))
             {
-                var entryName = Path.Combine(entryPrefix, Path.GetFileName(file));
-                zip.CreateEntryFromFile(file, entryName.Replace("\\", "/"));
+                var name = Path.GetFileName(file);
+                if (IsExcludedByPattern(relativeDir + name, excludePatterns)) continue;
+                files.Add(new KeyValuePair<string, string>(file, entryPrefix + "/" + name));
             }
 
             foreach (var dir in Directory.GetDirectories(sourceDir))
             {
-                var dirName = Path.GetFileName(dir);
-                var newPrefix = Path.Combine(entryPrefix, dirName);
-                AddDirectoryToZip(zip, dir, newPrefix);
+                var name = Path.GetFileName(dir);
+                if (IsExcludedByPattern(relativeDir + name, excludePatterns)) continue;
+                CollectFiles(files, dir, entryPrefix + "/" + name, relativeDir + name + "/", excludePatterns);
             }
         }
 
         /// <summary>
-        /// 还原备份
+        /// Aceita * e ?. O padrão vale para o caminho relativo inteiro ou para qualquer pasta/arquivo nele.
         /// </summary>
-        /// <param name="backup">备份对象</param>
-        /// <param name="excludePaths">还原排除项（可选），这些路径将保持当前状态不被覆盖</param>
-        /// <param name="progress">进度报告（可选）</param>
+        public static bool IsExcludedByPattern(string relativePath, List<string> patterns)
+        {
+            if (patterns == null || patterns.Count == 0) return false;
+
+            var path = relativePath.Replace('\\', '/');
+            var parts = path.Split('/');
+            foreach (var pattern in patterns)
+            {
+                if (string.IsNullOrWhiteSpace(pattern)) continue;
+                var regex = "^" + Regex.Escape(pattern.Trim().Replace('\\', '/').TrimEnd('/')).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+                if (Regex.IsMatch(path, regex, RegexOptions.IgnoreCase) ||
+                    parts.Any(p => Regex.IsMatch(p, regex, RegexOptions.IgnoreCase)))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void EnsureFreeSpace(string targetPath, long requiredBytes)
+        {
+            long free;
+            try
+            {
+                free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(targetPath))).AvailableFreeSpace;
+            }
+            catch (Exception ex)
+            {
+                // Caminhos de rede (UNC) não informam o espaço livre.
+                logger.Warn(ex, $"Could not check free space for {targetPath}");
+                return;
+            }
+
+            if (free < requiredBytes)
+            {
+                throw new IOException(string.Format(ResourceProvider.GetString("LOCSaveManagerMsgNotEnoughSpace"),
+                    requiredBytes / 1048576, free / 1048576));
+            }
+        }
+
         public void RestoreBackup(SaveBackup backup, List<SavePath> excludePaths = null, IProgress<(string message, int percentage)> progress = null)
+        {
+            lock (fileLock)
+            {
+                Interlocked.Increment(ref runningOperations);
+                try { RestoreBackupCore(backup, excludePaths, progress); }
+                finally { Interlocked.Decrement(ref runningOperations); }
+            }
+        }
+
+        private void RestoreBackupCore(SaveBackup backup, List<SavePath> excludePaths, IProgress<(string message, int percentage)> progress)
         {
             var fullPath = GetFullBackupPath(backup.BackupFilePath);
             if (!File.Exists(fullPath))
@@ -1035,6 +1162,18 @@ namespace SaveManager.Services
                 int totalMappings = mappings.Count;
                 int currentMapping = 0;
 
+                // Verifica o espaço antes de apagar qualquer arquivo.
+                foreach (var mapping in mappings)
+                {
+                    var target = PathHelper.ResolvePath(mapping.OriginalPath, installDir, emulatorDir);
+                    var size = zip.Entries
+                        .Where(e => e.FullName == mapping.EntryName || e.FullName.StartsWith(mapping.EntryName + "/"))
+                        .Sum(e => e.Length);
+                    EnsureFreeSpace(target, size);
+                }
+
+                var backupPatterns = GetConfigByConfigId(backup.ConfigId)?.BackupExcludePatterns;
+
                 foreach (var mapping in mappings)
                 {
                     currentMapping++;
@@ -1044,7 +1183,7 @@ namespace SaveManager.Services
                     // 检查是否依赖游戏目录但无法获取
                     if (mapping.OriginalPath.Contains(PathHelper.GameDirVariable) && string.IsNullOrEmpty(installDir))
                     {
-                        throw new InvalidOperationException($"无法还原备份：配置路径包含 '{{GameDir}}'，但无法获取该游戏的安装目录。\n请确保游戏已安装并配置了安装路径。");
+                        throw new InvalidOperationException(ResourceProvider.GetString("LOCSaveManagerMsgGameDirNotAvailable") + " {GameDir}");
                     }
 
                     var originalPath = PathHelper.ResolvePath(mapping.OriginalPath, installDir, emulatorDir);
@@ -1052,7 +1191,7 @@ namespace SaveManager.Services
                     // 双重检查：确保解析后的路径不再包含变量
                     if (originalPath.Contains(PathHelper.GameDirVariable))
                     {
-                         throw new InvalidOperationException($"路径解析失败：无法解析 '{{GameDir}}' 变量。\n路径: {originalPath}");
+                         throw new InvalidOperationException(ResourceProvider.GetString("LOCSaveManagerMsgGameDirNotAvailable") + " {GameDir}: " + originalPath);
                     }
 
                     if (mapping.IsDirectory)
@@ -1064,7 +1203,9 @@ namespace SaveManager.Services
                             foreach (var file in Directory.GetFiles(originalPath, "*", SearchOption.AllDirectories))
                             {
                                 // 检查是否在排除列表中
-                                if (!ShouldExcludePath(file, resolvedExcludePaths))
+                                var relativeFile = file.Substring(originalPath.Length).TrimStart('\\', '/');
+                                // Arquivos ignorados no backup também são preservados na restauração.
+                                if (!ShouldExcludePath(file, resolvedExcludePaths) && !IsExcludedByPattern(relativeFile, backupPatterns))
                                 {
                                     File.Delete(file);
                                 }
@@ -1085,6 +1226,12 @@ namespace SaveManager.Services
                                 var relativePath = entry.FullName.Substring(mapping.EntryName.Length + 1);
                                 var targetPath = Path.Combine(originalPath, relativePath.Replace("/", "\\"));
                                 
+                                var rootFull = Path.GetFullPath(originalPath).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+                                if (!Path.GetFullPath(targetPath).StartsWith(rootFull, StringComparison.OrdinalIgnoreCase))
+                                {
+                                    throw new InvalidOperationException($"Unsafe path inside backup: {entry.FullName}");
+                                }
+
                                 // 检查目标路径是否在排除列表中
                                 if (ShouldExcludePath(targetPath, resolvedExcludePaths))
                                 {
@@ -1172,9 +1319,7 @@ namespace SaveManager.Services
                 {
                     logger.Warn(ex, "Failed to update Latest.zip after restore");
                     // 文件被占用或其他错误才弹窗
-                    playniteApi.Dialogs.ShowErrorMessage(
-                        $"Failed to update Latest.zip: {ex.Message}", 
-                        "Real-time Sync Error");
+                    NotifyError($"Failed to update Latest.zip: {ex.Message}");
                 }
             }
         }
@@ -1185,6 +1330,11 @@ namespace SaveManager.Services
         /// <param name="path">要检查的路径</param>
         /// <param name="excludePaths">排除路径集合</param>
         /// <returns>如果应该排除返回 true</returns>
+        private void NotifyError(string message)
+        {
+            playniteApi.Notifications.Add(new NotificationMessage("SaveManager_Latest_" + Guid.NewGuid(), message, NotificationType.Error));
+        }
+
         private bool ShouldExcludePath(string path, HashSet<string> excludePaths)
         {
             if (excludePaths == null || excludePaths.Count == 0)
@@ -1212,6 +1362,16 @@ namespace SaveManager.Services
         /// 导入外部备份文件
         /// </summary>
         public SaveBackup ImportBackup(Guid gameId, string gameName, string sourceFilePath)
+        {
+            lock (fileLock)
+            {
+                Interlocked.Increment(ref runningOperations);
+                try { return ImportBackupCore(gameId, gameName, sourceFilePath); }
+                finally { Interlocked.Decrement(ref runningOperations); }
+            }
+        }
+
+        private SaveBackup ImportBackupCore(Guid gameId, string gameName, string sourceFilePath)
         {
             if (!File.Exists(sourceFilePath))
             {

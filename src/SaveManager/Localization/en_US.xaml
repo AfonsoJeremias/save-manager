@@ -376,4 +376,38 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgWebDAVConfigSuccess">WebDAV configured successfully!&#x0a;&#x0a;Server URL: {0}&#x0a;Your saves will be synced to the PlayniteSaveManager folder.</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgWebDAVConfigFailed">WebDAV configuration failed. Please check your server URL and credentials.</sys:String>
 
+
+    <sys:String x:Key="LOCSaveManagerBack" xml:space="preserve">Back</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfirm" xml:space="preserve">Confirm</sys:String>
+    <sys:String x:Key="LOCSaveManagerSettings" xml:space="preserve">Settings</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameOptions" xml:space="preserve">Game backup options</sys:String>
+    <sys:String x:Key="LOCSaveManagerSaveLocations" xml:space="preserve">Save locations</sys:String>
+    <sys:String x:Key="LOCSaveManagerRemove" xml:space="preserve">Remove</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectThisFolder" xml:space="preserve">Select this folder</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectDrive" xml:space="preserve">Select a drive</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteBackup" xml:space="preserve">Delete backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerLinkConfig" xml:space="preserve">Link save configuration</sys:String>
+    <sys:String x:Key="LOCSaveManagerUseGlobal" xml:space="preserve">Use global setting</sys:String>
+    <sys:String x:Key="LOCSaveManagerOn" xml:space="preserve">On</sys:String>
+    <sys:String x:Key="LOCSaveManagerOff" xml:space="preserve">Off</sys:String>
+    <sys:String x:Key="LOCSaveManagerMaxBackups" xml:space="preserve">Automatic backups to keep (0 = unlimited)</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnore" xml:space="preserve">Ignore</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddPattern" xml:space="preserve">Add ignore pattern</sys:String>
+    <sys:String x:Key="LOCSaveManagerPatternHelp" xml:space="preserve">File or folder pattern (* and ? allowed)</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupFolder" xml:space="preserve">Backup folder</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableStatusTags" xml:space="preserve">Add [SV]-Config and [SV]-Backup tags to games</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigInBackground" xml:space="preserve">Run startup sync in the background</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNewConfigs" xml:space="preserve">{0} new save configurations from the cloud. Click to match them.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNotEnoughSpace" xml:space="preserve">Not enough disk space. Required: {0} MB, free: {1} MB.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupDirMissing" xml:space="preserve">The custom backup folder does not exist. Choose a valid folder.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNegativeCount" xml:space="preserve">The maximum number of automatic backups cannot be negative.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMatched" xml:space="preserve">Matched</sys:String>
+    <sys:String x:Key="LOCSaveManagerUnmatched" xml:space="preserve">Not matched</sys:String>
+    <sys:String x:Key="LOCSaveManagerSearchConfigOrGame" xml:space="preserve">🔍 Search configuration or game...</sys:String>
+    <sys:String x:Key="LOCSaveManagerSearchGame" xml:space="preserve">Search game...</sys:String>
+    <sys:String x:Key="LOCSaveManagerClickToSort" xml:space="preserve">Click to sort</sys:String>
+    <sys:String x:Key="LOCSaveManagerPathsSuffix" xml:space="preserve"> path(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupsSuffix" xml:space="preserve"> backup(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneInstallFailedDetail" xml:space="preserve">Rclone installation failed: {0}&#x0a;&#x0a;Download Rclone manually and extract rclone.exe to:&#x0a;{1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerRefreshGames" xml:space="preserve">Refresh game list</sys:String>
 </ResourceDictionary>

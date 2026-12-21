@@ -1,0 +1,346 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="LOCSaveManager" xml:space="preserve">Save Manager</sys:String>
+    <sys:String x:Key="LOCSaveManagerSubtitle" xml:space="preserve">Gerenciamento de saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameId" xml:space="preserve">ID do jogo: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfigId" xml:space="preserve">ID da configuração: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMatchGame" xml:space="preserve">Associar saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerMatchGameTooltip" xml:space="preserve">Associar este jogo a uma configuração de saves existente na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerSaveConfigTitle" xml:space="preserve">Configuração dos caminhos de save</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddFolder" xml:space="preserve">Adicionar pasta</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddFolderTooltip" xml:space="preserve">Adicionar pasta de saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddFile" xml:space="preserve">Adicionar arquivo</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddFileTooltip" xml:space="preserve">Adicionar um arquivo de save</sys:String>
+    <sys:String x:Key="LOCSaveManagerRemoveTooltip" xml:space="preserve">Remover</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoSavePaths" xml:space="preserve">Nenhum caminho de save configurado&#x0a;Adicione arquivos ou pastas com os botões acima</sys:String>
+    <sys:String x:Key="LOCSaveManagerImportConfig" xml:space="preserve">Importar configuração</sys:String>
+    <sys:String x:Key="LOCSaveManagerImportConfigTooltip" xml:space="preserve">Importar caminhos de outros jogos</sys:String>
+    <sys:String x:Key="LOCSaveManagerExportConfig" xml:space="preserve">Exportar configuração</sys:String>
+    <sys:String x:Key="LOCSaveManagerExportConfigTooltip" xml:space="preserve">Exportar os caminhos atuais</sys:String>
+    <sys:String x:Key="LOCSaveManagerSaveConfig" xml:space="preserve">Salvar configuração</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupManagementTitle" xml:space="preserve">Gerenciamento de backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerCreateNewBackup" xml:space="preserve">Criar novo backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupNotePlaceholder" xml:space="preserve">Digite uma anotação do backup (opcional)</sys:String>
+    <sys:String x:Key="LOCSaveManagerImportBackupTooltip" xml:space="preserve">Importar backup de um arquivo externo (ZIP)</sys:String>
+    <sys:String x:Key="LOCSaveManagerImportBackup" xml:space="preserve">Importar</sys:String>
+    <sys:String x:Key="LOCSaveManagerCreateBackup" xml:space="preserve">Criar</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoBackups" xml:space="preserve">Nenhum backup disponível&#x0a;Crie o primeiro backup depois de configurar os caminhos de save</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionNote" xml:space="preserve">Anotação</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionNoteTooltip" xml:space="preserve">Editar a anotação do backup selecionado</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionRestore" xml:space="preserve">Restaurar</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionRestoreTooltip" xml:space="preserve">Restaurar o backup selecionado</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionDelete" xml:space="preserve">Excluir</sys:String>
+    <sys:String x:Key="LOCSaveManagerActionDeleteTooltip" xml:space="preserve">Excluir o backup selecionado</sys:String>
+    <sys:String x:Key="LOCSaveManagerOpenBackupFolder" xml:space="preserve">Abrir pasta</sys:String>
+    <sys:String x:Key="LOCSaveManagerSettingsTitle" xml:space="preserve">Configurações do Save Manager</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupStorage" xml:space="preserve">Armazenamento local de backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerCustomBackupPath" xml:space="preserve">Pasta de backups personalizada:</sys:String>
+    <sys:String x:Key="LOCSaveManagerCustomBackupPathTooltip" xml:space="preserve">Pasta raiz local usada pelos jogos sem configuração própria. Esta opção não é enviada para a nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowse" xml:space="preserve">Procurar...</sys:String>
+    <sys:String x:Key="LOCSaveManagerUseGlobalBackupPath" xml:space="preserve">Usar global</sys:String>
+    <sys:String x:Key="LOCSaveManagerUseDefaultBackupPath" xml:space="preserve">Usar padrão</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameBackupPathTooltip" xml:space="preserve">Pasta raiz local opcional para este jogo. Vazio usa a pasta global. Esta opção não é enviada para a nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackup" xml:space="preserve">Backup automático ao fechar o jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfirmBackup" xml:space="preserve">Pedir confirmação antes do backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerMaxAutoBackupCount" xml:space="preserve">Máximo de backups automáticos:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMaxAutoBackupCountTooltip" xml:space="preserve">Máximo de backups automáticos por jogo. Os mais antigos são excluídos ao exceder o limite. 0 = sem limite.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMaxAutoBackupCountHint" xml:space="preserve">(por jogo, 0 = sem limite, exclui os mais antigos)</sys:String>
+    <sys:String x:Key="LOCSaveManagerZipWarning" xml:space="preserve">Observação: os saves do jogo são guardados como arquivos ZIP padrão.</sys:String>
+    <sys:String x:Key="LOCSaveManagerSettingShowAutoBackupNotification" xml:space="preserve">Enviar notificação do Windows após o backup automático</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupNote" xml:space="preserve">Backup automático após {0} minutos de jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupSuccess" xml:space="preserve">[SaveManager] Backup automático criado para "{0}" - {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupCloudSuccess" xml:space="preserve">[SaveManager] Backup automático criado e enviado para a nuvem para "{0}" - {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupFailed" xml:space="preserve">[SaveManager] Falha no backup automático de "{0}": {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerToastBackupTitle" xml:space="preserve">Save Manager - Backup concluído</sys:String>
+    <sys:String x:Key="LOCSaveManagerToastBackupMessage" xml:space="preserve">Backup de "{0}" criado: {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerToastBackupErrorTitle" xml:space="preserve">Save Manager - Falha no backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerToastBackupErrorMessage" xml:space="preserve">Falha ao fazer backup de "{0}": {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSelectOneGame" xml:space="preserve">Selecione apenas um jogo para gerenciar os saves.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSelectOneGameRestore" xml:space="preserve">Selecione apenas um jogo para restaurar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuQuickBackup" xml:space="preserve">Backup rápido</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuQuickRestore" xml:space="preserve">Restauração rápida (mais recente)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuAbout" xml:space="preserve">Sobre o Save Manager</sys:String>
+    <sys:String x:Key="LOCSaveManagerAboutContent" xml:space="preserve">Save Manager v1.0.3&#x0a;&#x0a;Uma extensão do Playnite para gerenciar backups de saves.&#x0a;&#x0a;Recursos:&#x0a;• Configure os caminhos de save (pastas e arquivos) de cada jogo&#x0a;• Crie backups dos saves (formato ZIP)&#x0a;• Adicione anotações aos backups&#x0a;• Restaure qualquer backup com um clique&#x0a;&#x0a;Uso: clique com o botão direito no jogo -> Save Manager -> Gerenciar saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerWindowTitle" xml:space="preserve">Save Manager - {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoConfig" xml:space="preserve">O jogo "{0}" não tem caminhos de save configurados.&#x0a;&#x0a;Deseja configurar agora?</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleNoConfig" xml:space="preserve">Sem caminhos de save</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmBackup" xml:space="preserve">Tem certeza de que deseja criar um backup de "{0}"?</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleConfirmBackup" xml:space="preserve">Confirmar backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleBackupNote" xml:space="preserve">Anotação do backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleQuickBackup" xml:space="preserve">Backup rápido</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupSuccess" xml:space="preserve">Backup criado com sucesso!&#x0a;&#x0a;Arquivo: {0}&#x0a;Tamanho: {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoBackups" xml:space="preserve">O jogo "{0}" não tem backups disponíveis.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleNoBackups" xml:space="preserve">Sem backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmQuickRestore" xml:space="preserve">Tem certeza de que deseja restaurar o backup mais recente?&#x0a;&#x0a;Nome do backup: {0}&#x0a;Data: {1}&#x0a;Anotação: {2}&#x0a;&#x0a;⚠️ Isso vai sobrescrever seus saves atuais!</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleConfirmRestore" xml:space="preserve">Confirmar restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRestoreSuccess" xml:space="preserve">Backup restaurado com sucesso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerDialogSelectFolder" xml:space="preserve">Selecione a pasta de saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerDialogSelectFile" xml:space="preserve">Selecione os arquivos para backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPathExists" xml:space="preserve">Este caminho já foi adicionado.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDialogImportConfig" xml:space="preserve">Arquivo de configuração (*.json)|*.json</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgImportConfirm" xml:space="preserve">{0} caminhos importados do arquivo.&#x0a;Isso vai sobrescrever a configuração atual. Continuar?</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleConfirmImport" xml:space="preserve">Confirmar importação</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgImportSuccess" xml:space="preserve">Configuração importada com sucesso. Lembre-se de salvar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgInvalidConfig" xml:space="preserve">Formato de arquivo de configuração inválido.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDialogExportConfig" xml:space="preserve">Exportar caminhos de save</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgExportNoPaths" xml:space="preserve">Nenhum caminho configurado para exportar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgExportSuccess" xml:space="preserve">Configuração exportada com sucesso para:&#x0a;{0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerDialogImportBackup" xml:space="preserve">Arquivo de backup (*.zip)|*.zip</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgImportBackupSuccess" xml:space="preserve">Backup importado com sucesso!&#x0a;Arquivo: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgImportMultipleBackupsSuccess" xml:space="preserve">{0} arquivos de backup importados com sucesso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigSaved" xml:space="preserve">Configuração dos caminhos de save salva.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigRequired" xml:space="preserve">Configure os caminhos de save primeiro.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmRestoreNamed" xml:space="preserve">Tem certeza de que deseja restaurar o backup "{0}"?&#x0a;&#x0a;Isso vai sobrescrever os saves atuais!&#x0a;&#x0a;Recomenda-se fazer um backup dos saves atuais antes.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDelete" xml:space="preserve">Tem certeza de que deseja excluir o backup "{0}"?&#x0a;&#x0a;Esta ação não pode ser desfeita!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteMultiple" xml:space="preserve">Tem certeza de que deseja excluir {0} backups selecionados?&#x0a;&#x0a;Esta ação não pode ser desfeita!</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleConfirmDelete" xml:space="preserve">Confirmar exclusão</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeleteSuccess" xml:space="preserve">Backup excluído.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleEditNote" xml:space="preserve">Editar anotação</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterNote" xml:space="preserve">Digite a nova anotação:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoteSuccess" xml:space="preserve">Anotação atualizada com sucesso.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgAutoBackupNoteWarning" xml:space="preserve">Ao editar a anotação, este backup passará a ser manual. Ele deixará de contar para o limite de backups automáticos e não será excluído automaticamente.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleAutoBackupNoteWarning" xml:space="preserve">Aviso</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoBackupsFound" xml:space="preserve">Nenhum backup encontrado para este jogo.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuSection" xml:space="preserve">SaveManager</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuRestoreBackup" xml:space="preserve">Restaurar backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuViewAllBackups" xml:space="preserve">Ver todos os backups...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuExportGlobalConfig" xml:space="preserve">Exportar configuração global</sys:String>
+    <sys:String x:Key="LOCSaveManagerMenuImportGlobalConfig" xml:space="preserve">Importar configuração global</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalExportSuccess" xml:space="preserve">Configuração global exportada com sucesso para:&#x0a;{0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalImportWarning" xml:space="preserve">Atenção: isso vai sobrescrever completamente a configuração do SaveManager!&#x0a;&#x0a;Serão importados todos os caminhos de save e configurações de backup.&#x0a;&#x0a;Em backups entre máquinas, os caminhos da configuração podem não existir, o que pode causar:&#x0a;• Exibição de backups falsos&#x0a;• Caminhos de save incorretos&#x0a;&#x0a;Tem certeza de que deseja continuar?</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalImportTitle" xml:space="preserve">Importar configuração global</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalImportSuccess" xml:space="preserve">Configuração global importada com sucesso!&#x0a;&#x0a;Reinicie o Playnite para aplicar as mudanças.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSaveConflictOptions" xml:space="preserve">Conflito de saves detectado!&#x0a;&#x0a;Save local: {0}, tamanho: {1}&#x0a;Save na nuvem: {2}, tamanho: {3}&#x0a;&#x0a;Escolha uma ação:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNewest" xml:space="preserve"> (Mais recente)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRecommended" xml:space="preserve"> (Recomendado)</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnPullCloud" xml:space="preserve">Baixar da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnKeepLocalAndPush" xml:space="preserve">Manter local e enviar</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnCancel" xml:space="preserve">Cancelar</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPushingLocal" xml:space="preserve">Enviando o save local para a nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgLocalPushed" xml:space="preserve">Save local enviado para a nuvem!</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalData" xml:space="preserve">Excluir dados locais</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalDataTooltip" xml:space="preserve">Excluir todos os backups e configurações locais</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteCloudData" xml:space="preserve">Excluir dados da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteCloudDataTooltip" xml:space="preserve">Excluir todos os backups da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteCloudData" xml:space="preserve">Tem certeza de que deseja excluir todos os backups da nuvem?&#x0a;&#x0a;Esta ação não pode ser desfeita!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeletingCloudData" xml:space="preserve">Excluindo dados da nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeleteCloudDataSuccess" xml:space="preserve">Dados da nuvem excluídos com sucesso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeleteCloudDataFailed" xml:space="preserve">Falha ao excluir os dados da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudNotEnabled" xml:space="preserve">A sincronização na nuvem não está ativada</sys:String>
+    <sys:String x:Key="LOCSaveManagerOpenFolderTooltip" xml:space="preserve">Abrir no Explorador de Arquivos</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgFolderNotFound" xml:space="preserve">Pasta não encontrada</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatching" xml:space="preserve">Associação de jogos</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingTooltip" xml:space="preserve">Gerenciar a associação entre pastas da nuvem e jogos locais</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingTitleSimple" xml:space="preserve">Backups da nuvem sem associação detectados</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingDescSimple" xml:space="preserve">Existem pastas de backup na nuvem de jogos que não estão associados à sua biblioteca. Você pode associá-los manualmente.</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingTitleFull" xml:space="preserve">Pastas da nuvem - Gerenciamento de associação de jogos</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingTitleSingle" xml:space="preserve">Associar a configuração de saves a este jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingDescFull" xml:space="preserve">Abaixo estão todas as pastas de backup da nuvem. Você pode vinculá-las a jogos locais ou excluir as configurações desnecessárias.</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingStatus" xml:space="preserve">Status: {0} sem associação / {1} associados</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingColConfig" xml:space="preserve">Configuração do jogo na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingColStatus" xml:space="preserve">Status da associação</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingColMatch" xml:space="preserve">Jogo local associado</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingAutoMatch" xml:space="preserve">Tentar associar automaticamente os jogos pendentes</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingPrompt" xml:space="preserve">Selecione o jogo correto para associar</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingClearMatch" xml:space="preserve">Limpar associação</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingSaveSuccess" xml:space="preserve">Associação concluída!</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingDeleteConfigTooltip" xml:space="preserve">Excluir esta pasta de configuração da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameMatchingDeleteConfigConfirm" xml:space="preserve">Tem certeza de que deseja excluir a pasta da nuvem "{0}"?&#x0a;&#x0a;ATENÇÃO: isso excluirá permanentemente todos os backups deste jogo na nuvem! Não é possível desfazer.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleGameMatchingNew" xml:space="preserve">Novos backups de jogos detectados na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigSyncFailed" xml:space="preserve">Falha ao sincronizar a configuração: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerCloudSync" xml:space="preserve">Sincronização na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleCloudSync" xml:space="preserve">☁️ Sincronização na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableCloudSync" xml:space="preserve">Ativar sincronização na nuvem (Rclone)</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableCloudSyncTooltip" xml:space="preserve">Ativa a sincronização dos backups na nuvem usando o Rclone</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfigureCloud" xml:space="preserve">Configurar nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfigureCloudTooltip" xml:space="preserve">Configurar a conexão com o serviço de nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerCloudProvider" xml:space="preserve">Serviço de nuvem:</sys:String>
+    <sys:String x:Key="LOCSaveManagerCloudProviderTooltip" xml:space="preserve">Selecione o serviço de armazenamento na nuvem para sincronizar</sys:String>
+    <sys:String x:Key="LOCSaveManagerVerifyCloud" xml:space="preserve">Verificar conexão</sys:String>
+    <sys:String x:Key="LOCSaveManagerVerifyCloudTooltip" xml:space="preserve">Testar o estado da conexão com a nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigNow" xml:space="preserve">Sincronizar configuração agora</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigNowTooltip" xml:space="preserve">Baixar e mesclar a configuração da nuvem imediatamente</sys:String>
+    <sys:String x:Key="LOCSaveManagerVerifyCloudBackups" xml:space="preserve">Verificar backups da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerVerifyCloudBackupsTooltip" xml:space="preserve">Verificar se todos os backups da nuvem existem e são válidos</sys:String>
+    <sys:String x:Key="LOCSaveManagerReupload" xml:space="preserve">Reenviar</sys:String>
+    <sys:String x:Key="LOCSaveManagerReuploadTooltip" xml:space="preserve">Reenviar o backup selecionado para a nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgReuploadConfirm" xml:space="preserve">Este backup já existe na nuvem. Reenviar vai sobrescrever o arquivo na nuvem.&#x0a;&#x0a;Continuar?</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgVerifyingBackups" xml:space="preserve">Verificando backups da nuvem... ({0}/{1})</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgAllBackupsValid" xml:space="preserve">Todos os backups da nuvem são válidos! {0} arquivos verificados.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgInvalidBackupsFound" xml:space="preserve">{0} backups inválidos encontrados:&#x0a;&#x0a;{1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoCloudBackups" xml:space="preserve">Nenhum caminho de backup na nuvem encontrado.</sys:String>
+    <sys:String x:Key="LOCSaveManagerPullAllData" xml:space="preserve">Baixar dados de backup (exceto Latest)</sys:String>
+    <sys:String x:Key="LOCSaveManagerPullAllDataTooltip" xml:space="preserve">Baixar todas as configurações e backups da nuvem (use com cuidado)</sys:String>
+    <sys:String x:Key="LOCSaveManagerPushAllData" xml:space="preserve">Enviar todos os dados para a nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerPushAllDataTooltip" xml:space="preserve">Enviar todas as configurações e backups locais para a nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerRealtimeSync" xml:space="preserve">Ativar rastreamento de versões e criação automática do backup Latest</sys:String>
+    <sys:String x:Key="LOCSaveManagerRealtimeSyncTooltip" xml:space="preserve">Cria automaticamente um backup instantâneo do save mais recente quando o jogo fecha e o envia para a nuvem se a sincronização estiver ativada</sys:String>
+    <sys:String x:Key="LOCSaveManagerRealtimeSyncDescription" xml:space="preserve">Rastreia as versões dos saves e sincroniza com a nuvem automaticamente</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDisableRealtimeSyncWarning" xml:space="preserve">Desativar o rastreamento de versões impede o funcionamento correto da sincronização na nuvem. Saves criados depois podem causar conflitos frequentes ao restaurar, mesmo que a nuvem seja ativada depois. Se você usa ou pretende usar a sincronização na nuvem, é fortemente recomendado NÃO desativar este recurso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigOnApplicationStart" xml:space="preserve">Sincronizar a configuração ao iniciar o Playnite</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigOnApplicationStartTooltip" xml:space="preserve">Desative para não esperar a sincronização da configuração da nuvem durante a inicialização do Playnite.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreOnGameReinstall" xml:space="preserve">Detectar jogos reinstalados e oferecer a restauração dos saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreOnGameReinstallTooltip" xml:space="preserve">Usa o estado instalado/desinstalado do Playnite. Quando um jogo configurado volta a ficar instalado, compara o histórico Latest local e da nuvem e pergunta antes de restaurar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigOnGameStart" xml:space="preserve">Sincronizar a configuração a cada início de jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigOnGameStartTooltip" xml:space="preserve">Antes de cada jogo iniciar, baixa o arquivo de configuração mais recente da nuvem para manter a sincronia com outros dispositivos</sys:String>
+    <sys:String x:Key="LOCSaveManagerDataManagement" xml:space="preserve">Gerenciamento de dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerCrossDeviceManagement" xml:space="preserve">Gerenciamento entre dispositivos</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalExport" xml:space="preserve">Exportar pacote de dados global</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalExportTooltip" xml:space="preserve">Exportar todos os dados para migrar para um novo dispositivo</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalImport" xml:space="preserve">Importar pacote de dados global</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalImportTooltip" xml:space="preserve">Restaurar os dados da extensão a partir de um pacote</sys:String>
+    <sys:String x:Key="LOCSaveManagerDangerZone" xml:space="preserve">⚠️ Zona de perigo</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteAllData" xml:space="preserve">Excluir todos os dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteAllDataTooltip" xml:space="preserve">Excluir todos os backups e configurações locais (redefinir a extensão)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteAllData" xml:space="preserve">Atenção: tem certeza de que deseja excluir todos os dados locais?&#x0a;&#x0a;Isso vai:&#x0a;1. Excluir todos os arquivos de backup locais&#x0a;2. Limpar todas as configurações de caminhos de save&#x0a;3. Redefinir as configurações da extensão&#x0a;&#x0a;Não é possível desfazer! Recomenda-se exportar a configuração global antes.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeleteAllDataFailed" xml:space="preserve">Falha ao excluir todos os dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeleteAllDataSuccessRestart" xml:space="preserve">Todos os dados foram excluídos. O Playnite precisa reiniciar para concluir a redefinição.&#x0a;&#x0a;Clique em OK para reiniciar o Playnite.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmPushAllData" xml:space="preserve">Tem certeza de que deseja enviar todos os dados locais para a nuvem?&#x0a;&#x0a;Isso enviará as configurações e os backups mais recentes de todos os jogos. Os arquivos existentes na nuvem serão sobrescritos.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmPullAllData" xml:space="preserve">Atenção: tem certeza de que deseja baixar todos os dados da nuvem?&#x0a;&#x0a;Isso vai:&#x0a;1. Baixar as configurações de todos os jogos&#x0a;2. Sobrescrever as configurações locais existentes&#x0a;&#x0a;Recomenda-se usar "Enviar para a nuvem" antes para guardar o estado atual.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleReinstallRestore" xml:space="preserve">Restauração de saves de jogo reinstalado</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgReinstallRestoreLocal" xml:space="preserve">"{0}" foi instalado novamente. Há um backup local disponível.&#x0a;&#x0a;Data: {1}&#x0a;Tamanho: {2}&#x0a;&#x0a;Restaurar agora?</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgReinstallRestoreCloud" xml:space="preserve">"{0}" foi instalado novamente. Há um backup Latest na nuvem.&#x0a;&#x0a;Data: {1}&#x0a;Tamanho: {2}&#x0a;&#x0a;Baixar e restaurar agora?</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleBackupPathConflict" xml:space="preserve">Conflito na migração de backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupPathConflict" xml:space="preserve">Já existe um arquivo diferente com o mesmo caminho relativo ao migrar os backups de "{0}".&#x0a;&#x0a;Árvore de diretórios: {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgMigrationSourceDetails" xml:space="preserve">Arquivo de origem: {0}&#x0a;Modificado: {1}&#x0a;Árvore: {2}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgMigrationTargetDetails" xml:space="preserve">Arquivo de destino: {0}&#x0a;Modificado: {1}&#x0a;Árvore: {2}</sys:String>
+    <sys:String x:Key="LOCSaveManagerApplyChoiceToAllConflicts" xml:space="preserve">Aplicar esta escolha aos demais conflitos de mesmo nome deste jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnKeepSourceFile" xml:space="preserve">Manter arquivo de origem</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnKeepTargetFile" xml:space="preserve">Manter arquivo de destino</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupPathMigrationFailed" xml:space="preserve">Falha ao migrar os backups de "{0}": {1}&#x0a;&#x0a;O diretório e a configuração originais foram mantidos:&#x0a;{2}</sys:String>
+    <sys:String x:Key="LOCSaveManagerError" xml:space="preserve">Erro</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneNotInstalled" xml:space="preserve">Rclone não detectado. Você precisa baixar o Rclone para usar a sincronização na nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgInstallRclone" xml:space="preserve">Baixar Rclone</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneInstalling" xml:space="preserve">Baixando o Rclone, aguarde...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneInstalled" xml:space="preserve">Rclone instalado com sucesso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneInstallFailed" xml:space="preserve">Falha ao instalar o Rclone. Verifique a rede ou tente a instalação manual.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigureCloud" xml:space="preserve">O assistente de configuração abrirá em um terminal. Siga as instruções para autorizar.&#x0a;&#x0a;Clique em "Verificar conexão" ao terminar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfiguringCloud" xml:space="preserve">Abrindo o assistente de configuração do Rclone...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudConfigured" xml:space="preserve">O serviço de nuvem parece configurado. Clique em "Verificar conexão".</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudConfigFailed" xml:space="preserve">Falha ao iniciar o assistente de configuração da nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgVerifyingCloud" xml:space="preserve">Verificando a conexão com a nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConnectionSuccess" xml:space="preserve">Conectado com sucesso! Sincronização na nuvem pronta.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConnectionFailed" xml:space="preserve">Falha na conexão. Verifique a configuração ou a rede.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgInitializingCloud" xml:space="preserve">Iniciando o serviço de sincronização na nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCreatingBackup" xml:space="preserve">Criando backup...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRestoringBackup" xml:space="preserve">Restaurando backup...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPushingData" xml:space="preserve">Enviando dados para a nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPushingProgress" xml:space="preserve">Enviando ({0}/{1})</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPushDataSuccess" xml:space="preserve">Dados enviados com sucesso! {0} backups enviados.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullingData" xml:space="preserve">Baixando dados da nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullDataSuccessDetail" xml:space="preserve">Baixado com sucesso: {0} configurações, {1} backups.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullDataFailed" xml:space="preserve">Falha ao baixar os dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgGameDirNotAvailable" xml:space="preserve">Diretório do jogo indisponível (jogo não instalado?)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudHasDataOptions" xml:space="preserve">Foram encontrados dados deste jogo na nuvem. Selecione uma ação:</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnPullConfigOnly" xml:space="preserve">Baixar somente a configuração (recomendado)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullingConfigOnly" xml:space="preserve">Baixando configuração...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullConfigSuccess" xml:space="preserve">Configuração baixada com sucesso!</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnSkipPull" xml:space="preserve">Ignorar</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupExists" xml:space="preserve">O backup já existe: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudNotConfigured" xml:space="preserve">Serviço de nuvem não configurado</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNoBackupOnCloud" xml:space="preserve">Nenhum backup na nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDownloadingBackup" xml:space="preserve">Baixando backup...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDownloadBackupFailed" xml:space="preserve">Falha ao baixar o backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDownloadFailed" xml:space="preserve">Falha ao baixar o backup da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncNotEnabled" xml:space="preserve">A sincronização na nuvem não está ativada</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUploadingBackups" xml:space="preserve">Enviando fila de backups...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudUploadSuccess" xml:space="preserve">Envio para a nuvem concluído ({0})</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSyncingConfig" xml:space="preserve">Sincronizando a configuração do SaveManager...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSyncConfigSuccess" xml:space="preserve">Configuração sincronizada</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncDisabled" xml:space="preserve">A sincronização na nuvem não está ativada</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPullingLatest" xml:space="preserve">Baixando e restaurando o save mais recente...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgFirstSyncComplete" xml:space="preserve">Primeiro envio concluído</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmFirstSync" xml:space="preserve">Arquivo de configuração enviado para a nuvem. Enviar todos os backups agora? (O primeiro envio pode demorar)&#x0a;&#x0a;Você também pode clicar depois em "Enviar todos os dados".</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRealtimeSyncCreated" xml:space="preserve">Instantâneo de sincronização criado: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncPulled" xml:space="preserve">Saves restaurados da nuvem</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncPullFailed" xml:space="preserve">Falha ao baixar o save da nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudConnectionFailed" xml:space="preserve">A conexão com a nuvem falhou ou expirou, verifique sua rede</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnRetry" xml:space="preserve">Tentar novamente</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnIgnore" xml:space="preserve">Ignorar</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCannotDeleteLatest" xml:space="preserve">Latest é um instantâneo de sincronização e não pode ser excluído.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCannotEditLatest" xml:space="preserve">Latest é um instantâneo de sincronização e sua anotação não pode ser editada.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCheckingCloudFiles" xml:space="preserve">Verificando arquivos da nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeletingCloudFolder" xml:space="preserve">Excluindo a pasta da nuvem "{0}" ({1}/{2})...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudDeleteFailed" xml:space="preserve">Falha ao excluir a pasta da nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExcludeTitle" xml:space="preserve">Exclusões na restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExcludeTitleExpanded" xml:space="preserve">▼ Exclusões na restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExcludeHint" xml:space="preserve">Arquivos/pastas desta lista NÃO serão sobrescritos na restauração.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExcludeEmpty" xml:space="preserve">Nenhuma exclusão</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddExcludeFolder" xml:space="preserve">Excluir pasta</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddExcludeFolderTooltip" xml:space="preserve">Adicionar pasta a ignorar na restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddExcludeFile" xml:space="preserve">Excluir arquivo</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddExcludeFileTooltip" xml:space="preserve">Adicionar arquivo a ignorar na restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerForceRestore" xml:space="preserve">Forçar restauração</sys:String>
+    <sys:String x:Key="LOCSaveManagerForceRestoreTooltip" xml:space="preserve">Ignorar todas as exclusões e sobrescrever todos os arquivos</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmForceRestore" xml:space="preserve">Atenção: a restauração forçada vai sobrescrever TODOS os arquivos, inclusive os da lista de exclusões.&#x0a;&#x0a;Tem certeza de que deseja continuar?</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnSave" xml:space="preserve">Salvar</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleWarning" xml:space="preserve">Aviso</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleSaveConflict" xml:space="preserve">Conflito de saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerOpenDataFolder" xml:space="preserve">Abrir pasta de dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerOpenDataFolderTooltip" xml:space="preserve">Abrir a pasta onde os dados de backup são guardados</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnPullAllData" xml:space="preserve">Baixar dados</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRestoreUpdateLatest" xml:space="preserve">Restaurado com sucesso!&#x0a;&#x0a;Deseja definir esta como a versão atual e enviá-la para a nuvem?&#x0a;&#x0a;Se não, a sincronização na nuvem pode sobrescrever esta restauração no próximo início do jogo.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUpdatingLatest" xml:space="preserve">Atualizando e enviando para a nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUpdatingLatestLocal" xml:space="preserve">Atualizando o registro de versão local...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgLatestUpdated" xml:space="preserve">Definido como versão atual e enviado para a nuvem!</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgSyncingToCloud" xml:space="preserve">Sincronizando com a nuvem...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUploadingToCloud" xml:space="preserve">Enviando para a nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgDeletingFromCloud" xml:space="preserve">Excluindo da nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnBackgroundSync" xml:space="preserve">Sincronizar em segundo plano</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackgroundSyncStarted" xml:space="preserve">A sincronização continuará em segundo plano</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncComplete" xml:space="preserve">Sincronização na nuvem concluída</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupUploadComplete" xml:space="preserve">Backup enviado para a nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupDeleteComplete" xml:space="preserve">Backup excluído da nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgCloudSyncFailed" xml:space="preserve">Falha na sincronização na nuvem: {0}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgWaitingForTasks" xml:space="preserve">Aguardando a conclusão das tarefas de backup automático ou sincronização do SaveManager em segundo plano...</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterR2AccountId" xml:space="preserve">Digite o Account ID da Cloudflare:&#x0a;&#x0a;(Está em Cloudflare Dashboard > R2 > Overview, no lado direito)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterR2AccessKey" xml:space="preserve">Digite o Access Key ID do R2:&#x0a;&#x0a;(Crie em R2 > Manage R2 API Tokens)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterR2SecretKey" xml:space="preserve">Digite o Secret Access Key do R2:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterR2Bucket" xml:space="preserve">Digite o nome do Bucket do R2:&#x0a;&#x0a;(Crie antes o Bucket no Cloudflare R2)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgR2ConfigSuccess" xml:space="preserve">Cloudflare R2 configurado com sucesso!&#x0a;&#x0a;Seus saves serão sincronizados na pasta PlayniteSaveManager do Bucket "{0}".</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigSuccess" xml:space="preserve">Configuração concluída</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfigFailed" xml:space="preserve">Falha na configuração</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgWebDAVUsername" xml:space="preserve">Conta</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgWebDAVPassword" xml:space="preserve">Senha</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPasswordEncryptFailed" xml:space="preserve">Falha ao criptografar a senha. Tente novamente.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterWebDAVUrl" xml:space="preserve">Digite a URL completa do servidor WebDAV:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterWebDAVUsername" xml:space="preserve">Digite a conta WebDAV:</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgEnterWebDAVPassword" xml:space="preserve">Digite a senha WebDAV (alguns serviços exigem senhas de aplicativo):</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgWebDAVConfigSuccess" xml:space="preserve">WebDAV configurado com sucesso!&#x0a;&#x0a;URL do servidor: {0}&#x0a;Seus saves serão sincronizados na pasta PlayniteSaveManager.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgWebDAVConfigFailed" xml:space="preserve">Falha na configuração do WebDAV. Verifique a URL do servidor e as credenciais.</sys:String>
+    <sys:String x:Key="LOCSaveManagerBack" xml:space="preserve">Voltar</sys:String>
+    <sys:String x:Key="LOCSaveManagerConfirm" xml:space="preserve">Confirmar</sys:String>
+    <sys:String x:Key="LOCSaveManagerSettings" xml:space="preserve">Configurações</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameOptions" xml:space="preserve">Opções de backup do jogo</sys:String>
+    <sys:String x:Key="LOCSaveManagerSaveLocations" xml:space="preserve">Locais dos saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerRemove" xml:space="preserve">Remover</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectThisFolder" xml:space="preserve">Selecionar esta pasta</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectDrive" xml:space="preserve">Selecione um disco</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteBackup" xml:space="preserve">Excluir backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerLinkConfig" xml:space="preserve">Associar configuração de saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerUseGlobal" xml:space="preserve">Usar configuração global</sys:String>
+    <sys:String x:Key="LOCSaveManagerOn" xml:space="preserve">Ativado</sys:String>
+    <sys:String x:Key="LOCSaveManagerOff" xml:space="preserve">Desativado</sys:String>
+    <sys:String x:Key="LOCSaveManagerMaxBackups" xml:space="preserve">Backups automáticos mantidos (0 = sem limite)</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnore" xml:space="preserve">Ignorar</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddPattern" xml:space="preserve">Adicionar padrão a ignorar</sys:String>
+    <sys:String x:Key="LOCSaveManagerPatternHelp" xml:space="preserve">Padrão de arquivo ou pasta (aceita * e ?)</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupFolder" xml:space="preserve">Pasta de backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableStatusTags" xml:space="preserve">Adicionar as tags [SV]-Config e [SV]-Backup aos jogos</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigInBackground" xml:space="preserve">Sincronizar em segundo plano na inicialização</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNewConfigs" xml:space="preserve">{0} novas configurações de saves na nuvem. Clique para associar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNotEnoughSpace" xml:space="preserve">Espaço em disco insuficiente. Necessário: {0} MB, livre: {1} MB.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupDirMissing" xml:space="preserve">A pasta de backup personalizada não existe. Escolha uma pasta válida.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgNegativeCount" xml:space="preserve">O número máximo de backups automáticos não pode ser negativo.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMatched" xml:space="preserve">Associado</sys:String>
+    <sys:String x:Key="LOCSaveManagerUnmatched" xml:space="preserve">Não associado</sys:String>
+    <sys:String x:Key="LOCSaveManagerSearchConfigOrGame" xml:space="preserve">🔍 Buscar configuração ou jogo...</sys:String>
+    <sys:String x:Key="LOCSaveManagerSearchGame" xml:space="preserve">Buscar jogo...</sys:String>
+    <sys:String x:Key="LOCSaveManagerClickToSort" xml:space="preserve">Clique para ordenar</sys:String>
+    <sys:String x:Key="LOCSaveManagerPathsSuffix" xml:space="preserve"> caminho(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackupsSuffix" xml:space="preserve"> backup(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgRcloneInstallFailedDetail" xml:space="preserve">Falha ao instalar o Rclone: {0}&#x0a;&#x0a;Baixe o Rclone manualmente e extraia o rclone.exe em:&#x0a;{1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerRefreshGames" xml:space="preserve">Atualizar lista de jogos</sys:String>
+</ResourceDictionary>

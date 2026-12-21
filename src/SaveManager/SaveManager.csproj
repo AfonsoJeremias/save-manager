@@ -50,6 +50,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="SaveManagerPlugin.cs" />
+    <Compile Include="SaveManagerPlugin.Extras.cs" />
+    <Compile Include="Fullscreen\FullscreenMenu.cs" />
     <Compile Include="SaveManagerSettings.cs" />
     <Compile Include="Models\GameSaveConfig.cs" />
     <Compile Include="Models\SaveBackup.cs" />
@@ -111,6 +113,9 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Localization\en_US.xaml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="Localization\pt_BR.xaml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="Localization\zh_CN.xaml">

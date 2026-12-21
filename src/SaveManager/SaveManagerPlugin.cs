@@ -20,7 +20,7 @@ namespace SaveManager
     /// <summary>
     /// Playnite Save Manager 插件主类
     /// </summary>
-    public class SaveManagerPlugin : GenericPlugin
+    public partial class SaveManagerPlugin : GenericPlugin
     {
         private static readonly ILogger logger = LogManager.GetLogger();
         
@@ -80,6 +80,8 @@ namespace SaveManager
             {
                 HasSettings = true
             };
+
+            InitializeExtras();
 
             // 监听进程退出，确保后台任务完成
             AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
@@ -155,6 +157,17 @@ namespace SaveManager
                     }
                 }
             };
+
+            if (args.Games.Count == 1)
+            {
+                var optionsGame = args.Games[0];
+                yield return new GameMenuItem
+                {
+                    Description = L("GameOptions"),
+                    MenuSection = menuSection,
+                    Action = _ => ShowGameOptions(optionsGame)
+                };
+            }
 
             // 还原备份 - 二级菜单
             if (args.Games.Count == 1)
@@ -282,6 +295,14 @@ namespace SaveManager
         {
             var menuSection = "@" + ResourceProvider.GetString("LOCSaveManagerMenuSection");
             
+            if (IsFullscreen)
+            {
+                // No Fullscreen ficam apenas as telas navegáveis por controle.
+                yield return new MainMenuItem { Description = L("Settings"), MenuSection = menuSection, Action = _ => ShowFullscreenSettings() };
+                yield return new MainMenuItem { Description = L("GameMatching"), MenuSection = menuSection, Action = _ => ShowFullscreenMatching() };
+                yield break;
+            }
+
             // 导出全局配置
             yield return new MainMenuItem
             {
@@ -327,6 +348,12 @@ namespace SaveManager
         /// </summary>
         private void OpenSaveManager(Game game)
         {
+            if (IsFullscreen)
+            {
+                ShowFullscreenGameMenu(game);
+                return;
+            }
+
             try
             {
                 var window = PlayniteApi.Dialogs.CreateWindow(new WindowCreationOptions
@@ -383,15 +410,20 @@ namespace SaveManager
                     return;
                 }
 
-                // 获取备份备注
-                var noteResult = PlayniteApi.Dialogs.SelectString(
-                    ResourceProvider.GetString("LOCSaveManagerMsgEnterNote"),
-                    ResourceProvider.GetString("LOCSaveManagerTitleBackupNote"),
-                    ResourceProvider.GetString("LOCSaveManagerTitleQuickBackup"));
-
-                if (!noteResult.Result)
+                // 获取备份备注 (sem teclado no Fullscreen)
+                var note = string.Empty;
+                if (!IsFullscreen)
                 {
-                    return;
+                    var noteResult = PlayniteApi.Dialogs.SelectString(
+                        ResourceProvider.GetString("LOCSaveManagerMsgEnterNote"),
+                        ResourceProvider.GetString("LOCSaveManagerTitleBackupNote"),
+                        ResourceProvider.GetString("LOCSaveManagerTitleQuickBackup"));
+
+                    if (!noteResult.Result)
+                    {
+                        return;
+                    }
+                    note = noteResult.SelectedString;
                 }
 
                 SaveBackup backup = null;
@@ -401,17 +433,7 @@ namespace SaveManager
                 var existingBackups = backupService.GetBackupsByConfigId(config.ConfigId);
                 hadLatestBefore = existingBackups.Any(b => b.Name == "Latest");
 
-                // 使用进度窗口创建备份
-                PlayniteApi.Dialogs.ActivateGlobalProgress((progressArgs) =>
-                {
-                    progressArgs.Text = ResourceProvider.GetString("LOCSaveManagerMsgCreatingBackup");
-                    progressArgs.IsIndeterminate = true;
-                    backup = backupService.CreateBackup(game.Id, game.Name, noteResult.SelectedString);
-                }, new GlobalProgressOptions(
-                    ResourceProvider.GetString("LOCSaveManagerMsgCreatingBackup"), false)
-                {
-                    IsIndeterminate = true
-                });
+                backup = CreateBackupWithProgress(game, note);
 
                 if (backup == null)
                 {
@@ -871,7 +893,14 @@ namespace SaveManager
                     backgroundTaskManager.ActiveTaskCount);
 
                 // 等待所有任务完成，最多等待5分钟
-                var completed = backgroundTaskManager.WaitForAllTasks(TimeSpan.FromMinutes(5));
+                // Um backup em andamento pode iniciar um envio; por isso espera até a fila esvaziar.
+                var deadline = DateTime.Now.AddMinutes(5);
+                var completed = true;
+                while (completed && backgroundTaskManager.HasActiveTasks)
+                {
+                    var remaining = deadline - DateTime.Now;
+                    completed = remaining > TimeSpan.Zero && backgroundTaskManager.WaitForAllTasks(remaining);
+                }
                 
                 if (!completed)
                 {
@@ -893,10 +922,12 @@ namespace SaveManager
         {
             if (settings.CloudSyncEnabled && settings.SyncConfigOnApplicationStart)
             {
-                SyncConfigWithRetry();
+                if (settings.SyncConfigInBackground) SyncConfigDeferred();
+                else SyncConfigWithRetry();
             }
 
             InitializeInstallStateBaseline();
+            QueueTagSync();
         }
 
         /// <summary>
@@ -1025,6 +1056,12 @@ namespace SaveManager
         {
             try
             {
+                if (IsFullscreen)
+                {
+                    ShowFullscreenMatching();
+                    return;
+                }
+
                 // 创建 GameMatchingViewModel，传入新配置ID列表
                 var viewModel = new ViewModels.GameMatchingViewModel(PlayniteApi, backupService, newConfigIds, cloudSyncManager, () => settings.CloudSyncEnabled);
                 
@@ -1393,6 +1430,17 @@ namespace SaveManager
                 return;
             }
 
+            // Fora da thread da interface para não congelar o Playnite em saves grandes.
+            var elapsedSeconds = args.ElapsedSeconds;
+            backgroundTaskManager.RunTask($"GameStopped_{game.Id}", () =>
+            {
+                BackupAfterGame(game, elapsedSeconds);
+                return Task.FromResult(true);
+            });
+        }
+
+        private void BackupAfterGame(Game game, ulong elapsedSeconds)
+        {
             try
             {
                 // 检查游戏是否已配置存档路径
@@ -1404,12 +1452,12 @@ namespace SaveManager
                 }
 
                 // 1. 处理自动备份
-                if (settings.AutoBackupOnGameExit)
+                if (config.AutoBackupOverride ?? settings.AutoBackupOnGameExit)
                 {
                     try
                     {
                         // 创建自动备份
-                        var elapsedMinutes = args.ElapsedSeconds / 60;
+                        var elapsedMinutes = elapsedSeconds / 60;
                         var noteText = string.Format(
                             ResourceProvider.GetString("LOCSaveManagerAutoBackupNote"),
                             elapsedMinutes);
@@ -1420,7 +1468,7 @@ namespace SaveManager
 
                         // 清理超出数量限制的旧自动备份
                         // 清理超出数量限制的旧自动备份
-                        var deletedBackups = backupService.CleanupOldAutoBackups(game.Id, settings.MaxAutoBackupCount);
+                        var deletedBackups = backupService.CleanupOldAutoBackups(game.Id, config.MaxAutoBackupOverride ?? settings.MaxAutoBackupCount);
 
                         // 如果启用了云同步，也从云端删除这些备份
                         if (settings.CloudSyncEnabled && cloudSyncManager != null && deletedBackups.Count > 0)
@@ -1600,9 +1648,6 @@ namespace SaveManager
                             NotificationType.Error));
 
                         // 弹窗提示错误
-                        PlayniteApi.Dialogs.ShowErrorMessage(
-                            $"Real-time sync failed for {game.Name}:\n{syncEx.Message}",
-                            "Real-time Sync Error");
                     }
                 }
             }
@@ -2035,7 +2080,7 @@ namespace SaveManager
                 }
 
                 // 重新加载 BackupService 以读取新数据
-                backupService = new BackupService(dataPath, logger, PlayniteApi, () => settings.RealtimeSyncEnabled);
+                backupService.ReloadData();
 
                 PlayniteApi.Dialogs.ShowMessage(
                     ResourceProvider.GetString("LOCSaveManagerGlobalImportSuccess"),
@@ -2072,6 +2117,12 @@ namespace SaveManager
         /// <param name="fullMode">是否为完整模式（显示所有配置）</param>
         public void OpenGameMatchingWindow(bool fullMode)
         {
+            if (IsFullscreen)
+            {
+                ShowFullscreenMatching();
+                return;
+            }
+
             try
             {
                 var window = PlayniteApi.Dialogs.CreateWindow(new WindowCreationOptions
@@ -2146,7 +2197,7 @@ namespace SaveManager
                 }
                 
                 // 重新初始化服务
-                backupService = new BackupService(dataPath, logger, PlayniteApi, () => settings.RealtimeSyncEnabled);
+                backupService.ReloadData();
                 
                 // 重置设置为默认值
                 settings = new SaveManagerSettings(this);

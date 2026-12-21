@@ -113,6 +113,14 @@
                   ToolTip="{DynamicResource LOCSaveManagerSyncConfigOnApplicationStartTooltip}"
                   Margin="0,0,0,5"/>
 
+        <CheckBox Content="{DynamicResource LOCSaveManagerSyncConfigInBackground}"
+                  IsChecked="{Binding SyncConfigInBackground}"
+                  Margin="0,0,0,5"/>
+
+        <CheckBox Content="{DynamicResource LOCSaveManagerEnableStatusTags}"
+                  IsChecked="{Binding EnableStatusTags}"
+                  Margin="0,0,0,5"/>
+
         <CheckBox Content="{DynamicResource LOCSaveManagerRestoreOnGameReinstall}"
                   IsChecked="{Binding RestoreOnGameReinstall}"
                   ToolTip="{DynamicResource LOCSaveManagerRestoreOnGameReinstallTooltip}"
@@ -138,6 +146,7 @@
                 <ComboBoxItem Content="WebDAV"/>
                 <ComboBoxItem Content="Cloudflare R2"/>
                 <ComboBoxItem Content="pCloud"/>
+                <ComboBoxItem Content="Dropbox"/>
             </ComboBox>
         </StackPanel>
         

@@ -30,7 +30,9 @@ namespace SaveManager.Models
         /// <summary>
         /// pCloud
         /// </summary>
-        pCloud = 4
+        pCloud = 4,
+
+        Dropbox = 5
     }
 
     /// <summary>
@@ -55,6 +57,8 @@ namespace SaveManager.Models
                     return "cloudflare-r2";
                 case CloudProvider.pCloud:
                     return "pcloud";
+                case CloudProvider.Dropbox:
+                    return "dropbox";
                 default:
                     throw new ArgumentException($"Unsupported provider: {provider}");
             }
@@ -77,6 +81,8 @@ namespace SaveManager.Models
                     return "s3";
                 case CloudProvider.pCloud:
                     return "pcloud";
+                case CloudProvider.Dropbox:
+                    return "dropbox";
                 default:
                     throw new ArgumentException($"Unsupported provider: {provider}");
             }
@@ -99,6 +105,8 @@ namespace SaveManager.Models
                     return "Cloudflare R2";
                 case CloudProvider.pCloud:
                     return "pCloud";
+                case CloudProvider.Dropbox:
+                    return "Dropbox";
                 default:
                     return provider.ToString();
             }
@@ -127,7 +135,8 @@ namespace SaveManager.Models
         {
             return provider == CloudProvider.GoogleDrive || 
                    provider == CloudProvider.OneDrive || 
-                   provider == CloudProvider.pCloud;
+                   provider == CloudProvider.pCloud ||
+                   provider == CloudProvider.Dropbox;
         }
     }
 }

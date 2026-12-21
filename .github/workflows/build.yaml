@@ -1,0 +1,52 @@
+name: Build Save Manager
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Restore and build (Release)
+        run: msbuild src/SaveManager.sln -restore -p:Configuration=Release -p:Platform="Any CPU" -verbosity:minimal
+
+      - name: Package .pext
+        shell: pwsh
+        run: |
+          $version = ((Get-Content src/SaveManager/extension.yaml | Select-String '^Version:').Line -split ':')[1].Trim()
+          $out = "src/SaveManager/bin/Release"
+          $stage = "pext"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "$out/*" $stage -Recurse -Force
+          # O Playnite já fornece o SDK; símbolos e XML de documentação não são necessários.
+          Remove-Item "$stage/Playnite.SDK.dll", "$stage/*.pdb", "$stage/*.xml" -Force -ErrorAction SilentlyContinue
+          $name = "SaveManager_$version.pext"
+          Compress-Archive -Path "$stage/*" -DestinationPath "$name.zip" -Force
+          Move-Item "$name.zip" $name -Force
+          "PEXT_NAME=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SaveManager-${{ env.VERSION }}
+          path: ${{ env.PEXT_NAME }}
+
+      - name: Publish release (tags v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.PEXT_NAME }}

@@ -229,8 +229,8 @@ namespace SaveManager.Services
 
                 // 提示用户手动安装
                 playniteApi.Dialogs.ShowErrorMessage(
-                    $"Rclone 安装失败：{ex.Message}\n\n请尝试手动下载 Rclone 并解压到以下目录：\n{ToolsPath}\n确保 rclone.exe 位于该目录下。",
-                    "安装失败"
+                    string.Format(ResourceProvider.GetString("LOCSaveManagerMsgRcloneInstallFailedDetail"), ex.Message, ToolsPath),
+                    ResourceProvider.GetString("LOCSaveManagerError")
                 );
 
                 // 尝试打开 Tools 目录以便用户手动安装
@@ -559,8 +559,8 @@ namespace SaveManager.Services
                 {
                     logger.Error($"Failed to obscure secret key: {obscureResult.Error}");
                     playniteApi.Dialogs.ShowErrorMessage(
-                        $"密钥加密失败：{obscureResult.Error}",
-                        "配置失败"
+                        obscureResult.Error,
+                        ResourceProvider.GetString("LOCSaveManagerError")
                     );
                     return false;
                 }
@@ -604,8 +604,8 @@ namespace SaveManager.Services
                 {
                     logger.Error($"Failed to configure {displayName}: {result.Error}");
                     playniteApi.Dialogs.ShowErrorMessage(
-                        $"Cloudflare R2 配置失败：{result.Error}\n\n请检查 Account ID、Access Key 和 Secret Key 是否正确。",
-                        "配置失败"
+                        "Cloudflare R2: " + result.Error,
+                        ResourceProvider.GetString("LOCSaveManagerError")
                     );
                     return false;
                 }

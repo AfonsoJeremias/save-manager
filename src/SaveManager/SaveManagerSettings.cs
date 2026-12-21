@@ -157,6 +157,21 @@ namespace SaveManager
             set => SetValue(ref cloudProvider, value);
         }
 
+        private bool syncConfigInBackground = false;
+        private bool enableStatusTags = false;
+
+        public bool SyncConfigInBackground
+        {
+            get => syncConfigInBackground;
+            set => SetValue(ref syncConfigInBackground, value);
+        }
+
+        public bool EnableStatusTags
+        {
+            get => enableStatusTags;
+            set => SetValue(ref enableStatusTags, value);
+        }
+
         private bool syncConfigOnApplicationStart = true;
         private bool syncConfigOnGameStart = false;
         private bool restoreOnGameReinstall = true;
@@ -250,6 +265,10 @@ namespace SaveManager
         private bool editingSyncConfigOnGameStart;
         [DontSerialize]
         private bool editingRestoreOnGameReinstall;
+        [DontSerialize]
+        private bool editingSyncConfigInBackground;
+        [DontSerialize]
+        private bool editingEnableStatusTags;
 
         // 命令
         [DontSerialize]
@@ -350,6 +369,9 @@ namespace SaveManager
                         SyncConfigOnApplicationStart = savedSettings.SyncConfigOnApplicationStart;
                         SyncConfigOnGameStart = savedSettings.SyncConfigOnGameStart;
                         RestoreOnGameReinstall = savedSettings.RestoreOnGameReinstall;
+                        SyncConfigInBackground = savedSettings.SyncConfigInBackground;
+                        EnableStatusTags = savedSettings.EnableStatusTags;
+                        ShowSidebarButton = savedSettings.ShowSidebarButton;
                         // 云同步设置
                         cloudSyncEnabled = savedSettings.CloudSyncEnabled;
                         cloudProvider = savedSettings.CloudProvider;
@@ -1372,6 +1394,8 @@ namespace SaveManager
             editingSyncConfigOnApplicationStart = SyncConfigOnApplicationStart;
             editingSyncConfigOnGameStart = SyncConfigOnGameStart;
             editingRestoreOnGameReinstall = RestoreOnGameReinstall;
+            editingSyncConfigInBackground = SyncConfigInBackground;
+            editingEnableStatusTags = EnableStatusTags;
         }
 
         public void CancelEdit()
@@ -1389,6 +1413,8 @@ namespace SaveManager
             SyncConfigOnApplicationStart = editingSyncConfigOnApplicationStart;
             SyncConfigOnGameStart = editingSyncConfigOnGameStart;
             RestoreOnGameReinstall = editingRestoreOnGameReinstall;
+            SyncConfigInBackground = editingSyncConfigInBackground;
+            EnableStatusTags = editingEnableStatusTags;
         }
 
         public void EndEdit()
@@ -1405,6 +1431,7 @@ namespace SaveManager
 
             // 保存设置到自定义文件（不使用 Playnite SDK 的 SavePluginSettings）
             SaveSettings();
+            plugin.QueueTagSync();
         }
 
         internal void SaveLocalSettings()
@@ -1419,13 +1446,13 @@ namespace SaveManager
             // 验证自定义备份路径
             if (!string.IsNullOrEmpty(CustomBackupPath) && !System.IO.Directory.Exists(CustomBackupPath))
             {
-                errors.Add("自定义备份目录不存在，请选择有效的目录。");
+                errors.Add(ResourceProvider.GetString("LOCSaveManagerMsgBackupDirMissing"));
             }
 
             // 验证自动备份最大数量
             if (MaxAutoBackupCount < 0)
             {
-                errors.Add("自动备份最大数量不能为负数。");
+                errors.Add(ResourceProvider.GetString("LOCSaveManagerMsgNegativeCount"));
             }
 
             return errors.Count == 0;

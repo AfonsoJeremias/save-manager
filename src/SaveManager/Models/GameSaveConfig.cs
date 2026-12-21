@@ -112,6 +112,15 @@ namespace SaveManager.Models
         /// </summary>
         public bool DisableAutoMatch { get; set; } = false;
 
+        /// <summary>null = usar a configuração global.</summary>
+        public bool? AutoBackupOverride { get; set; }
+
+        /// <summary>null = usar a configuração global; 0 = sem limite.</summary>
+        public int? MaxAutoBackupOverride { get; set; }
+
+        /// <summary>Padrões (* e ?) de arquivos e pastas ignorados no backup.</summary>
+        public List<string> BackupExcludePatterns { get; set; } = new List<string>();
+
         #region 云同步字段
 
         /// <summary>

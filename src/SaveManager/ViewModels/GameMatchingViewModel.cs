@@ -87,7 +87,9 @@ namespace SaveManager.ViewModels
         /// <summary>
         /// 匹配状态文本
         /// </summary>
-        public string MatchStatusText => IsMatched ? "✓ 已关联" : "✗ 未关联";
+        public string MatchStatusText => IsMatched
+            ? "✓ " + ResourceProvider.GetString("LOCSaveManagerMatched")
+            : "✗ " + ResourceProvider.GetString("LOCSaveManagerUnmatched");
 
         /// <summary>
         /// 匹配状态颜色
@@ -142,58 +144,22 @@ namespace SaveManager.ViewModels
                 // 保存当前匹配的游戏
                 var currentMatch = _matchedGame;
 
-                // 获取筛选结果
+                // Sem limite de itens: a lista é virtualizada no ComboBox.
                 var query = _allAvailableGames.AsEnumerable();
                 if (!string.IsNullOrWhiteSpace(_gameSearchText))
                 {
-                    query = query.Where(g => g.Name.IndexOf(_gameSearchText, StringComparison.OrdinalIgnoreCase) >= 0);
+                    query = query.Where(g => g.Name != null && g.Name.IndexOf(_gameSearchText, StringComparison.OrdinalIgnoreCase) >= 0);
                 }
-                var filteredGames = query.OrderBy(g => g.Name).Take(100).ToList();
-
-                // 增量更新：移除不在新列表中的项目
-                var toRemove = AvailableGames.Where(g => g != currentMatch && !filteredGames.Contains(g)).ToList();
-                foreach (var game in toRemove)
-                {
-                    AvailableGames.Remove(game);
-                }
-
-                // 增量更新：添加新列表中存在但当前列表没有的项目
-                foreach (var game in filteredGames)
-                {
-                    if (!AvailableGames.Contains(game))
-                    {
-                        // 找到正确的插入位置（跳过当前匹配项）
-                        int insertIndex = 0;
-                        if (currentMatch != null && AvailableGames.Count > 0 && AvailableGames[0] == currentMatch)
-                        {
-                            insertIndex = 1;
-                        }
-                        for (int i = insertIndex; i < AvailableGames.Count; i++)
-                        {
-                            if (string.Compare(AvailableGames[i].Name, game.Name, StringComparison.OrdinalIgnoreCase) > 0)
-                            {
-                                insertIndex = i;
-                                break;
-                            }
-                            insertIndex = i + 1;
-                        }
-                        AvailableGames.Insert(insertIndex, game);
-                    }
-                }
-
-                // 确保当前匹配的游戏始终在列表第一位
+                var games = query.OrderBy(g => g.Name).ToList();
                 if (currentMatch != null)
                 {
-                    if (!AvailableGames.Contains(currentMatch))
-                    {
-                        AvailableGames.Insert(0, currentMatch);
-                    }
-                    else if (AvailableGames.IndexOf(currentMatch) != 0)
-                    {
-                        AvailableGames.Remove(currentMatch);
-                        AvailableGames.Insert(0, currentMatch);
-                    }
+                    games.Remove(currentMatch);
+                    games.Insert(0, currentMatch);
                 }
+
+                AvailableGames = new ObservableCollection<Game>(games);
+                OnPropertyChanged(nameof(AvailableGames));
+                OnPropertyChanged(nameof(MatchedGame));
             }
             finally
             {
@@ -368,6 +334,7 @@ namespace SaveManager.ViewModels
 
         // 命令
         public ICommand SaveCommand { get; }
+        public ICommand RefreshGamesCommand => new RelayCommand(RefreshGames);
         public ICommand CancelCommand { get; }
         public ICommand AutoMatchCommand { get; }
         public ICommand ClearMatchCommand { get; }
@@ -761,6 +728,15 @@ namespace SaveManager.ViewModels
         /// <summary>
         /// 更新可选游戏列表
         /// </summary>
+        private void RefreshGames()
+        {
+            allGames = playniteApi.Database.Games.ToList();
+            foreach (var item in allMatchingItems)
+            {
+                UpdateAvailableGames(item);
+            }
+        }
+
         private void UpdateAvailableGames(GameMatchingItem item)
         {
             var availableGames = new List<Game>();
