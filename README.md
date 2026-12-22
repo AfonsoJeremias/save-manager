@@ -41,8 +41,14 @@ Everything from the original plugin is kept; the following was added on top of i
 ### 🎮 Fullscreen mode
 - Dedicated menus for Playnite **Fullscreen** mode, designed for controller use (D-pad to navigate, confirm, back) instead of the Desktop window.
 - Quick backup, restore, delete backup, save locations, per-game options, game matching and global settings, all inside the Fullscreen UI.
+- Two-pane layout: list on the left, **details panel** on the right, and on-screen **button prompts** at the bottom.
+- Controller buttons work (read directly through XInput, so Xbox-compatible pads and Steam Input work): **A** select, **B** back, **X** / **Y** context actions (for example delete or search; the prompt shows what each does) and **LB / RB** jump through long lists. D-pad and sticks navigate.
 - Built-in **file and folder browser**, so the Windows file dialogs are not needed.
-- Not available in Fullscreen yet: cloud service setup (Rclone wizard), global export/import and typing backup notes. Use Desktop mode for those.
+- **Backups**: restore, delete (X), more actions (Y): force restore, edit note, re-upload to cloud.
+- **Save locations** and **Restore exclusions** can be edited in Fullscreen, as well as per-game options and per-game backup folder.
+- **Game matching** lists the save configurations with the game each one is linked to (filter: matched / not matched / all, search with Playnite's virtual keyboard). The full game list only appears when you choose *Change association*.
+- Not available in Fullscreen yet: cloud service setup (Rclone wizard) and global export/import. Use Desktop mode for those.
+- Controller buttons are read through XInput only; pads that are not XInput-compatible need Steam Input or a wrapper.
 
 ### 🔌 Integration with themes and other extensions
 - Custom element for Fullscreen themes: `<ContentControl x:Name="SaveManager_GameButton"/>`.
@@ -56,6 +62,15 @@ Everything from the original plugin is kept; the following was added on top of i
 - **Free disk space** is checked before backup and restore.
 - Restore refuses paths that point outside the save folder (protection against malicious ZIP files).
 
+### 🕒 Scheduled backups
+- Create **several schedules**: daily, weekly (choose the days) or monthly (choose the day), each at a chosen time (for example every Sunday at 03:00, every day at 22:00, the 1st of each month, weekends only).
+- Choose which games each schedule includes (default: all games with saves) and whether the backups are uploaded to the cloud.
+- Runs while Playnite is open; a run that was missed while Playnite was closed is done at the next start. Games that are running are skipped.
+- Open it from **Extensions → Save Manager → Backup schedules** (Desktop and Fullscreen).
+
+### ☁️ Cloud backups deleted while offline
+- If you delete a backup while the cloud is unreachable, only the local copy is removed. The extension now **remembers it** and, when the cloud is reachable again, asks: *a backup of {game} was found in the cloud that no longer has an association or local backup — delete it or keep it?*
+
 ### 🎯 Per-game settings
 - **Auto backup**: use global setting / on / off, per game.
 - **Number of auto backups to keep**, per game.
@@ -63,6 +78,7 @@ Everything from the original plugin is kept; the following was added on top of i
 
 ### 🐞 Game Matching fix
 - The list of games was silently limited to 100 entries; it now shows the whole library (virtualized) and has a **Refresh game list** button.
+- The *matched / not matched* counters in the status line were swapped; fixed.
 
 ### 🏷️ Status tags (optional)
 - `[SV]-Config`: the game has save paths configured.

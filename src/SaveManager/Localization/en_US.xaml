@@ -410,4 +410,84 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerBackupsSuffix" xml:space="preserve"> backup(s)</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgRcloneInstallFailedDetail" xml:space="preserve">Rclone installation failed: {0}&#x0a;&#x0a;Download Rclone manually and extract rclone.exe to:&#x0a;{1}</sys:String>
     <sys:String x:Key="LOCSaveManagerRefreshGames" xml:space="preserve">Refresh game list</sys:String>
+
+    <sys:String x:Key="LOCSaveManagerAllGamesWithSaves" xml:space="preserve">All games with saves</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackups" xml:space="preserve">Backups</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseFileHint" xml:space="preserve">Open folders and pick a file</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseFolderHint" xml:space="preserve">Open folders; X selects the current folder</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnDeleteFromCloud" xml:space="preserve">Delete from cloud</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnKeepInCloud" xml:space="preserve">Keep</sys:String>
+    <sys:String x:Key="LOCSaveManagerChangeAssociation" xml:space="preserve">Change association</sys:String>
+    <sys:String x:Key="LOCSaveManagerChangeAssociationDetail" xml:space="preserve">Choose which game from your library uses this save configuration.</sys:String>
+    <sys:String x:Key="LOCSaveManagerCurrent" xml:space="preserve">Current</sys:String>
+    <sys:String x:Key="LOCSaveManagerDayOfMonth" xml:space="preserve">Day of the month</sys:String>
+    <sys:String x:Key="LOCSaveManagerDayOfMonthDetail" xml:space="preserve">If the month is shorter, the last day is used.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDaysOfWeek" xml:space="preserve">Days of the week</sys:String>
+    <sys:String x:Key="LOCSaveManagerDelete" xml:space="preserve">Delete</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailAutoBackup" xml:space="preserve">Creates a backup when the game closes. Per-game setting overrides the global one.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailBackups" xml:space="preserve">Restore, delete, edit notes or re-upload backups.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailCloud" xml:space="preserve">Sync backups with the configured cloud service (Rclone).</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailCloudProvider" xml:space="preserve">Press to switch provider. Set up the connection in Desktop mode.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailGameOptions" xml:space="preserve">Automatic backup, backups to keep, backup folder and ignore patterns for this game.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailIgnore" xml:space="preserve">Matching files and folders are skipped when backing up and are kept when restoring.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailLinkConfig" xml:space="preserve">Choose which save configuration belongs to this game.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailMaxBackups" xml:space="preserve">Oldest automatic backups are removed above this number. 0 = unlimited.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailQuickBackup" xml:space="preserve">Create a backup of the current saves now.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailRealtime" xml:space="preserve">Keeps a "Latest" snapshot used to detect conflicts between devices.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailRestore" xml:space="preserve">Restore this backup. Files in the restore exclusions are kept.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailSaveLocations" xml:space="preserve">Folders and files that are included in each backup.</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnabled" xml:space="preserve">Enabled</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterAll" xml:space="preserve">All</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterMatched" xml:space="preserve">Matched</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterUnmatched" xml:space="preserve">Not matched</sys:String>
+    <sys:String x:Key="LOCSaveManagerFrequency" xml:space="preserve">Frequency</sys:String>
+    <sys:String x:Key="LOCSaveManagerFrequencyDetail" xml:space="preserve">Daily, weekly (choose days) or monthly (choose the day).</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameSubtitle" xml:space="preserve">{0} backups • last: {1} • cloud: {2}</sys:String>
+    <sys:String x:Key="LOCSaveManagerGames" xml:space="preserve">Games</sys:String>
+    <sys:String x:Key="LOCSaveManagerGamesDetail" xml:space="preserve">Choose which games are included. "All games" includes every game with saves configured.</sys:String>
+    <sys:String x:Key="LOCSaveManagerHour" xml:space="preserve">Hour</sys:String>
+    <sys:String x:Key="LOCSaveManagerInUse" xml:space="preserve">In use by another configuration</sys:String>
+    <sys:String x:Key="LOCSaveManagerLastBackup" xml:space="preserve">Last backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerLastRun" xml:space="preserve">Last run</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanCloudBackup" xml:space="preserve">A backup of "{0}" ({1}) was found in the cloud, but it no longer has an association or a local backup (it was deleted while the cloud was unreachable).&#x0a;&#x0a;Delete it from the cloud or keep it?</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleDone" xml:space="preserve">Scheduled backup ({0}) finished: {1} succeeded, {2} failed.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleStarted" xml:space="preserve">Scheduled backup started in the background.</sys:String>
+    <sys:String x:Key="LOCSaveManagerNGames" xml:space="preserve">{0} game(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewSchedule" xml:space="preserve">New schedule</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewScheduleDetail" xml:space="preserve">Create a schedule that backs up games automatically (daily, weekly or monthly).</sys:String>
+    <sys:String x:Key="LOCSaveManagerNothingFound" xml:space="preserve">Nothing found</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptBack" xml:space="preserve">Back</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptChoose" xml:space="preserve">Choose</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptFilter" xml:space="preserve">Filter</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptMore" xml:space="preserve">More</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptOpen" xml:space="preserve">Open</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptPage" xml:space="preserve">Page</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptReset" xml:space="preserve">Reset</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptRunNow" xml:space="preserve">Run now</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSearch" xml:space="preserve">Search</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSelect" xml:space="preserve">Select</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSelectHere" xml:space="preserve">Select this folder</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptToggle" xml:space="preserve">On/Off</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptUp" xml:space="preserve">Up one level</sys:String>
+    <sys:String x:Key="LOCSaveManagerRemoveHint" xml:space="preserve">Select a path to remove it.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExclusions" xml:space="preserve">Restore exclusions</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleBackupNote" xml:space="preserve">Scheduled backup ({0})</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleDaily" xml:space="preserve">Daily</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleDayOfMonth" xml:space="preserve">Day {0} of the month</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleEveryDay" xml:space="preserve">Every day</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleMonthly" xml:space="preserve">Monthly</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleNoDays" xml:space="preserve">No day selected</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleWeekly" xml:space="preserve">Weekly</sys:String>
+    <sys:String x:Key="LOCSaveManagerSchedules" xml:space="preserve">Backup schedules</sys:String>
+    <sys:String x:Key="LOCSaveManagerSchedulesHint" xml:space="preserve">Automatic backups at chosen days and times while Playnite is open. Missed runs are done at the next start.</sys:String>
+    <sys:String x:Key="LOCSaveManagerStoredCloudOnly" xml:space="preserve">Cloud only (not on this PC)</sys:String>
+    <sys:String x:Key="LOCSaveManagerStoredLocal" xml:space="preserve">Stored on this PC</sys:String>
+    <sys:String x:Key="LOCSaveManagerTime" xml:space="preserve">Time</sys:String>
+    <sys:String x:Key="LOCSaveManagerTimeDetail" xml:space="preserve">Pick the hour, then the minutes.</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleOrphanCloudBackup" xml:space="preserve">Backup found in the cloud</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeAuto" xml:space="preserve">Automatic backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeLatest" xml:space="preserve">Sync snapshot (Latest)</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeManual" xml:space="preserve">Manual backup</sys:String>
+    <sys:String x:Key="LOCSaveManagerUploadToCloud" xml:space="preserve">Upload to cloud</sys:String>
+    <sys:String x:Key="LOCSaveManagerUploadToCloudDetail" xml:space="preserve">Upload the scheduled backups when cloud sync is enabled.</sys:String>
 </ResourceDictionary>

@@ -49,6 +49,14 @@ namespace SaveManager.Services
         /// </summary>
         private const string RemoteConfigPath = "config.json";
 
+        /// <summary>Backups apagados no PC cujo arquivo na nuvem ficou pendente (offline/erro).</summary>
+        public PendingCloudDeletionStore PendingDeletions { get; }
+
+        public string GetRemoteBackupPath(Guid configId, string backupFileName)
+        {
+            return $"{rcloneService.GetRemoteGamePath(configId)}/{backupFileName}";
+        }
+
         public CloudSyncManager(
             string dataPath,
             BackupService backupService,
@@ -61,6 +69,7 @@ namespace SaveManager.Services
             this.rcloneService = rcloneService;
             this.playniteApi = playniteApi;
             this.logger = logger;
+            PendingDeletions = new PendingCloudDeletionStore(dataPath, logger);
         }
 
         /// <summary>
@@ -765,14 +774,18 @@ namespace SaveManager.Services
                     // 所有备份删除后都要同步 config.json，确保备份记录同步到云端
                     await UploadConfigToCloudAsync();
                     
+                    PendingDeletions.Remove(new PendingCloudDeletion { ConfigId = backup.ConfigId, BackupFileName = Path.GetFileName(backup.BackupFilePath) });
                     return true;
                 }
 
+                // Sem acesso à nuvem: lembra para perguntar depois, senão o arquivo ficaria ocupando espaço.
+                PendingDeletions.Add(backup.ConfigId, gameName ?? backupService.GetConfigByConfigId(backup.ConfigId)?.GameName, backup.Name, backup.BackupFilePath);
                 return false;
             }
             catch (Exception ex)
             {
                 logger.Error(ex, $"Failed to delete backup {backup.Name} from cloud");
+                PendingDeletions.Add(backup.ConfigId, gameName ?? backupService.GetConfigByConfigId(backup.ConfigId)?.GameName, backup.Name, backup.BackupFilePath);
                 return false;
             }
         }

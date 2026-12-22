@@ -410,4 +410,84 @@
     <sys:String x:Key="LOCSaveManagerBackupsSuffix" xml:space="preserve"> 个备份</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgRcloneInstallFailedDetail" xml:space="preserve">Rclone 安装失败：{0}&#x0a;&#x0a;请手动下载 Rclone，并将 rclone.exe 解压到：&#x0a;{1}</sys:String>
     <sys:String x:Key="LOCSaveManagerRefreshGames" xml:space="preserve">刷新游戏列表</sys:String>
+
+    <sys:String x:Key="LOCSaveManagerAllGamesWithSaves" xml:space="preserve">所有已配置存档的游戏</sys:String>
+    <sys:String x:Key="LOCSaveManagerBackups" xml:space="preserve">备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseFileHint" xml:space="preserve">打开文件夹并选择文件</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseFolderHint" xml:space="preserve">打开文件夹；按 X 选择当前文件夹</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnDeleteFromCloud" xml:space="preserve">从云端删除</sys:String>
+    <sys:String x:Key="LOCSaveManagerBtnKeepInCloud" xml:space="preserve">保留</sys:String>
+    <sys:String x:Key="LOCSaveManagerChangeAssociation" xml:space="preserve">更改关联</sys:String>
+    <sys:String x:Key="LOCSaveManagerChangeAssociationDetail" xml:space="preserve">选择游戏库中使用此存档配置的游戏。</sys:String>
+    <sys:String x:Key="LOCSaveManagerCurrent" xml:space="preserve">当前</sys:String>
+    <sys:String x:Key="LOCSaveManagerDayOfMonth" xml:space="preserve">每月的日期</sys:String>
+    <sys:String x:Key="LOCSaveManagerDayOfMonthDetail" xml:space="preserve">如果该月天数不足，则使用最后一天。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDaysOfWeek" xml:space="preserve">星期</sys:String>
+    <sys:String x:Key="LOCSaveManagerDelete" xml:space="preserve">删除</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailAutoBackup" xml:space="preserve">游戏关闭时自动创建备份。单游戏设置优先于全局设置。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailBackups" xml:space="preserve">还原、删除、编辑备注或重新上传备份。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailCloud" xml:space="preserve">通过 Rclone 将备份同步到云服务。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailCloudProvider" xml:space="preserve">按下切换云服务。连接配置请在桌面模式中进行。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailGameOptions" xml:space="preserve">此游戏的自动备份、保留数量、备份目录和忽略规则。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailIgnore" xml:space="preserve">匹配的文件和文件夹不会被备份，还原时也会被保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailLinkConfig" xml:space="preserve">选择属于此游戏的存档配置。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailMaxBackups" xml:space="preserve">超过此数量时将删除最旧的自动备份。0 = 不限。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailQuickBackup" xml:space="preserve">立即为当前存档创建备份。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailRealtime" xml:space="preserve">保留“Latest”快照，用于检测设备间的冲突。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailRestore" xml:space="preserve">还原此备份。还原排除项中的文件会被保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailSaveLocations" xml:space="preserve">每个备份包含的文件夹和文件。</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnabled" xml:space="preserve">已启用</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterAll" xml:space="preserve">全部</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterMatched" xml:space="preserve">已关联</sys:String>
+    <sys:String x:Key="LOCSaveManagerFilterUnmatched" xml:space="preserve">未关联</sys:String>
+    <sys:String x:Key="LOCSaveManagerFrequency" xml:space="preserve">频率</sys:String>
+    <sys:String x:Key="LOCSaveManagerFrequencyDetail" xml:space="preserve">每天、每周（选择星期）或每月（选择日期）。</sys:String>
+    <sys:String x:Key="LOCSaveManagerGameSubtitle" xml:space="preserve">{0} 个备份 • 最近：{1} • 云端：{2}</sys:String>
+    <sys:String x:Key="LOCSaveManagerGames" xml:space="preserve">游戏</sys:String>
+    <sys:String x:Key="LOCSaveManagerGamesDetail" xml:space="preserve">选择包含的游戏。“所有游戏”包含全部已配置存档的游戏。</sys:String>
+    <sys:String x:Key="LOCSaveManagerHour" xml:space="preserve">小时</sys:String>
+    <sys:String x:Key="LOCSaveManagerInUse" xml:space="preserve">已被其他配置使用</sys:String>
+    <sys:String x:Key="LOCSaveManagerLastBackup" xml:space="preserve">最近备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerLastRun" xml:space="preserve">上次运行</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanCloudBackup" xml:space="preserve">在云端发现“{0}”的备份（{1}），但它已没有关联或本地备份（在云端无法访问时被删除）。&#x0a;&#x0a;要从云端删除还是保留？</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleDone" xml:space="preserve">计划备份（{0}）已完成：成功 {1}，失败 {2}。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleStarted" xml:space="preserve">计划备份已在后台开始。</sys:String>
+    <sys:String x:Key="LOCSaveManagerNGames" xml:space="preserve">{0} 个游戏</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewSchedule" xml:space="preserve">新建计划</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewScheduleDetail" xml:space="preserve">创建自动备份游戏的计划（每天、每周或每月）。</sys:String>
+    <sys:String x:Key="LOCSaveManagerNothingFound" xml:space="preserve">没有找到内容</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptBack" xml:space="preserve">返回</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptChoose" xml:space="preserve">选择</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptFilter" xml:space="preserve">筛选</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptMore" xml:space="preserve">更多</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptOpen" xml:space="preserve">打开</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptPage" xml:space="preserve">翻页</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptReset" xml:space="preserve">重置</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptRunNow" xml:space="preserve">立即运行</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSearch" xml:space="preserve">搜索</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSelect" xml:space="preserve">选择</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptSelectHere" xml:space="preserve">选择此文件夹</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptToggle" xml:space="preserve">开/关</sys:String>
+    <sys:String x:Key="LOCSaveManagerPromptUp" xml:space="preserve">上一级</sys:String>
+    <sys:String x:Key="LOCSaveManagerRemoveHint" xml:space="preserve">选择路径即可移除。</sys:String>
+    <sys:String x:Key="LOCSaveManagerRestoreExclusions" xml:space="preserve">还原排除项</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleBackupNote" xml:space="preserve">计划备份（{0}）</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleDaily" xml:space="preserve">每天</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleDayOfMonth" xml:space="preserve">每月 {0} 日</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleEveryDay" xml:space="preserve">每天</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleMonthly" xml:space="preserve">每月</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleNoDays" xml:space="preserve">未选择星期</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleWeekly" xml:space="preserve">每周</sys:String>
+    <sys:String x:Key="LOCSaveManagerSchedules" xml:space="preserve">备份计划</sys:String>
+    <sys:String x:Key="LOCSaveManagerSchedulesHint" xml:space="preserve">在 Playnite 运行期间按所选日期和时间自动备份。错过的计划会在下次启动时补做。</sys:String>
+    <sys:String x:Key="LOCSaveManagerStoredCloudOnly" xml:space="preserve">仅在云端（不在本机）</sys:String>
+    <sys:String x:Key="LOCSaveManagerStoredLocal" xml:space="preserve">保存在本机</sys:String>
+    <sys:String x:Key="LOCSaveManagerTime" xml:space="preserve">时间</sys:String>
+    <sys:String x:Key="LOCSaveManagerTimeDetail" xml:space="preserve">先选择小时，再选择分钟。</sys:String>
+    <sys:String x:Key="LOCSaveManagerTitleOrphanCloudBackup" xml:space="preserve">在云端发现备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeAuto" xml:space="preserve">自动备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeLatest" xml:space="preserve">同步快照 (Latest)</sys:String>
+    <sys:String x:Key="LOCSaveManagerTypeManual" xml:space="preserve">手动备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerUploadToCloud" xml:space="preserve">上传到云端</sys:String>
+    <sys:String x:Key="LOCSaveManagerUploadToCloudDetail" xml:space="preserve">启用云同步时上传计划备份。</sys:String>
 </ResourceDictionary>

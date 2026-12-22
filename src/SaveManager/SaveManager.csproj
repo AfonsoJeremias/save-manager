@@ -63,6 +63,8 @@
     <Compile Include="Services\CloudSyncManager.cs" />
     <Compile Include="Services\BackgroundTaskManager.cs" />
     <Compile Include="Models\CloudProvider.cs" />
+    <Compile Include="Models\BackupSchedule.cs" />
+    <Compile Include="Services\PendingCloudDeletionStore.cs" />
     <Compile Include="Views\SaveManagerView.xaml.cs">
       <DependentUpon>SaveManagerView.xaml</DependentUpon>
     </Compile>

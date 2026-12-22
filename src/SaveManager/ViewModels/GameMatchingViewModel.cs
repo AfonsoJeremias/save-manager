@@ -323,8 +323,8 @@ namespace SaveManager.ViewModels
         /// </summary>
         public string StatusText => string.Format(
             ResourceProvider.GetString("LOCSaveManagerGameMatchingStatus"),
-            MatchingItems.Count,
-            UnmatchedCount);
+            UnmatchedCount,
+            MatchingItems.Count - UnmatchedCount);
 
         // Playnite 所有游戏列表（用于匹配选择）
         private List<Game> allGames;

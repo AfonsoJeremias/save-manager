@@ -300,8 +300,11 @@ namespace SaveManager
                 // No Fullscreen ficam apenas as telas navegáveis por controle.
                 yield return new MainMenuItem { Description = L("Settings"), MenuSection = menuSection, Action = _ => ShowFullscreenSettings() };
                 yield return new MainMenuItem { Description = L("GameMatching"), MenuSection = menuSection, Action = _ => ShowFullscreenMatching() };
+                yield return new MainMenuItem { Description = L("Schedules"), MenuSection = menuSection, Action = _ => ShowSchedules() };
                 yield break;
             }
+
+            yield return new MainMenuItem { Description = L("Schedules"), MenuSection = menuSection, Action = _ => ShowSchedules() };
 
             // 导出全局配置
             yield return new MainMenuItem
@@ -684,13 +687,14 @@ namespace SaveManager
         /// <summary>
         /// 还原指定备份（从右键菜单调用）
         /// </summary>
-        private void RestoreSpecificBackup(Game game, SaveBackup backup)
+        private void RestoreSpecificBackup(Game game, SaveBackup backup, bool force = false)
         {
             try
             {
                 var displayName = string.IsNullOrEmpty(backup.Description) ? backup.Name : backup.Description;
                 var result = PlayniteApi.Dialogs.ShowMessage(
-                    string.Format(ResourceProvider.GetString("LOCSaveManagerMsgConfirmRestoreNamed"), displayName),
+                    force ? ResourceProvider.GetString("LOCSaveManagerMsgConfirmForceRestore")
+                          : string.Format(ResourceProvider.GetString("LOCSaveManagerMsgConfirmRestoreNamed"), displayName),
                     ResourceProvider.GetString("LOCSaveManagerTitleConfirmRestore"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning);
@@ -709,7 +713,7 @@ namespace SaveManager
 
                     // 获取排除项配置
                     var config = backupService.GetGameConfig(game.Id);
-                    var excludePaths = config?.RestoreExcludePaths;
+                    var excludePaths = force ? null : config?.RestoreExcludePaths;
 
                     // 使用进度窗口还原备份
                     PlayniteApi.Dialogs.ActivateGlobalProgress((progressArgs) =>
@@ -875,6 +879,8 @@ namespace SaveManager
         /// </summary>
         public override void OnApplicationStopped(OnApplicationStoppedEventArgs args)
         {
+            scheduleTimer?.Dispose();
+
             if (backgroundTaskManager == null || !backgroundTaskManager.HasActiveTasks)
             {
                 logger.Info("No background tasks running, exiting immediately.");
@@ -928,6 +934,7 @@ namespace SaveManager
 
             InitializeInstallStateBaseline();
             QueueTagSync();
+            StartBackgroundFeatures();
         }
 
         /// <summary>
@@ -2229,6 +2236,8 @@ namespace SaveManager
                             $"SaveManager_CloudSync_{backup.Name}_{DateTime.Now.Ticks}",
                             message,
                             NotificationType.Info));
+
+                        if (isUpload) await ProcessPendingCloudDeletionsAsync();
                     }
                     else
                     {

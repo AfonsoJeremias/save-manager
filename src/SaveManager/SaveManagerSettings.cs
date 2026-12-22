@@ -6,6 +6,7 @@ using System.Linq;
 using System.Windows.Input;
 using Playnite.SDK;
 using Playnite.SDK.Data;
+using SaveManager.Models;
 
 namespace SaveManager
 {
@@ -156,6 +157,9 @@ namespace SaveManager
             get => cloudProvider;
             set => SetValue(ref cloudProvider, value);
         }
+
+        /// <summary>Agendamentos de backup (somente neste PC).</summary>
+        public List<BackupSchedule> BackupSchedules { get; set; } = new List<BackupSchedule>();
 
         private bool syncConfigInBackground = false;
         private bool enableStatusTags = false;
@@ -370,6 +374,7 @@ namespace SaveManager
                         SyncConfigOnGameStart = savedSettings.SyncConfigOnGameStart;
                         RestoreOnGameReinstall = savedSettings.RestoreOnGameReinstall;
                         SyncConfigInBackground = savedSettings.SyncConfigInBackground;
+                        BackupSchedules = savedSettings.BackupSchedules ?? new List<BackupSchedule>();
                         EnableStatusTags = savedSettings.EnableStatusTags;
                         ShowSidebarButton = savedSettings.ShowSidebarButton;
                         // 云同步设置
