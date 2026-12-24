@@ -423,4 +423,8 @@
     <sys:String x:Key="LOCSaveManagerTypeManual" xml:space="preserve">Backup manual</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloud" xml:space="preserve">Enviar para a nuvem</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloudDetail" xml:space="preserve">Envia os backups agendados quando a sincronização na nuvem estiver ativada.</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseGames" xml:space="preserve">Escolher jogos...</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">Arquivos e pastas a ignorar</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">Use * e ? (por exemplo *.log, cache, shadercache). Itens ignorados não entram no backup e são preservados na restauração.</sys:String>
+    <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">Estas opções são salvas com "Salvar configuração".</sys:String>
 </ResourceDictionary>

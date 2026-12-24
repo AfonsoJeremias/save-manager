@@ -121,6 +121,48 @@ namespace SaveManager.ViewModels
             set { _isExcludeExpanded = value; OnPropertyChanged(); }
         }
 
+        // Opções de backup deste jogo (substituem as globais)
+        private ObservableCollection<string> _backupExcludePatterns = new ObservableCollection<string>();
+        public ObservableCollection<string> BackupExcludePatterns
+        {
+            get => _backupExcludePatterns;
+            set { _backupExcludePatterns = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>0 = usar configuração global, 1 = ativado, 2 = desativado.</summary>
+        private int _autoBackupModeIndex;
+        public int AutoBackupModeIndex
+        {
+            get => _autoBackupModeIndex;
+            set { _autoBackupModeIndex = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>Vazio = usar configuração global; 0 = sem limite.</summary>
+        private string _maxAutoBackupOverrideText = string.Empty;
+        public string MaxAutoBackupOverrideText
+        {
+            get => _maxAutoBackupOverrideText;
+            set { _maxAutoBackupOverrideText = value; OnPropertyChanged(); }
+        }
+
+        private string _newPatternText = string.Empty;
+        public string NewPatternText
+        {
+            get => _newPatternText;
+            set { _newPatternText = value; OnPropertyChanged(); }
+        }
+
+        private bool _isOptionsExpanded = false;
+        public bool IsOptionsExpanded
+        {
+            get => _isOptionsExpanded;
+            set { _isOptionsExpanded = value; OnPropertyChanged(); }
+        }
+
+        public ICommand AddPatternCommand { get; }
+        public ICommand RemovePatternCommand { get; }
+        public ICommand ToggleOptionsExpandedCommand { get; }
+
         // 命令
         public ICommand AddFolderCommand { get; }
         public ICommand AddFileCommand { get; }
@@ -200,6 +242,11 @@ namespace SaveManager.ViewModels
             RemoveExcludePathCommand = new RelayCommand<SavePathItem>(RemoveExcludePath);
             ToggleExcludeExpandedCommand = new RelayCommand(ToggleExcludeExpanded);
 
+            // Opções de backup do jogo
+            AddPatternCommand = new RelayCommand(AddPattern);
+            RemovePatternCommand = new RelayCommand<string>(p => BackupExcludePatterns.Remove(p));
+            ToggleOptionsExpandedCommand = new RelayCommand(() => IsOptionsExpanded = !IsOptionsExpanded);
+
             // 加载数据
             LoadData();
         }
@@ -222,6 +269,11 @@ namespace SaveManager.ViewModels
                         IsDirectory = path.IsDirectory
                     });
                 }
+
+                // Opções de backup por jogo (configurações antigas não têm estes campos)
+                BackupExcludePatterns = new ObservableCollection<string>(_currentConfig.BackupExcludePatterns ?? new System.Collections.Generic.List<string>());
+                AutoBackupModeIndex = !_currentConfig.AutoBackupOverride.HasValue ? 0 : _currentConfig.AutoBackupOverride.Value ? 1 : 2;
+                MaxAutoBackupOverrideText = _currentConfig.MaxAutoBackupOverride?.ToString() ?? string.Empty;
 
                 // 加载还原排除项（兼容旧版本配置，可能没有此字段）
                 if (_currentConfig.RestoreExcludePaths != null)
@@ -580,6 +632,17 @@ namespace SaveManager.ViewModels
         }
 
         // 还原排除项相关方法
+        private void AddPattern()
+        {
+            var text = (NewPatternText ?? string.Empty).Trim();
+            if (text.Length == 0) return;
+            if (!BackupExcludePatterns.Any(p => string.Equals(p, text, StringComparison.OrdinalIgnoreCase)))
+            {
+                BackupExcludePatterns.Add(text);
+            }
+            NewPatternText = string.Empty;
+        }
+
         private void ToggleExcludeExpanded()
         {
             IsExcludeExpanded = !IsExcludeExpanded;
@@ -716,6 +779,12 @@ namespace SaveManager.ViewModels
                 Path = p.Path,
                 IsDirectory = p.IsDirectory
             }).ToList();
+
+            config.AutoBackupOverride = AutoBackupModeIndex == 0 ? (bool?)null : AutoBackupModeIndex == 1;
+            config.MaxAutoBackupOverride = int.TryParse((MaxAutoBackupOverrideText ?? string.Empty).Trim(), out var maxOverride) && maxOverride >= 0
+                ? maxOverride
+                : (int?)null;
+            config.BackupExcludePatterns = BackupExcludePatterns.ToList();
 
             backupService.SaveGameConfig(config);
 

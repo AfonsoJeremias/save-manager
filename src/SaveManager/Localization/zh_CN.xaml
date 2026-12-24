@@ -490,4 +490,8 @@
     <sys:String x:Key="LOCSaveManagerTypeManual" xml:space="preserve">手动备份</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloud" xml:space="preserve">上传到云端</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloudDetail" xml:space="preserve">启用云同步时上传计划备份。</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseGames" xml:space="preserve">选择游戏...</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">忽略的文件和文件夹</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">可使用 * 和 ?（例如 *.log、cache、shadercache）。被忽略的项目不会被备份，还原时也会被保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">这些选项会在点击“保存配置”时保存。</sys:String>
 </ResourceDictionary>

@@ -335,13 +335,13 @@ namespace SaveManager
             if (settings.CloudSyncEnabled) await ProcessPendingCloudDeletionsAsync();
         }
 
-        private CultureInfo UiCulture()
+        internal CultureInfo UiCulture()
         {
             try { return new CultureInfo(PlayniteApi.ApplicationSettings.Language.Replace('_', '-')); }
             catch { return CultureInfo.InvariantCulture; }
         }
 
-        private string DescribeSchedule(BackupSchedule s)
+        internal string DescribeSchedule(BackupSchedule s)
         {
             var culture = UiCulture();
             string when;
@@ -398,7 +398,9 @@ namespace SaveManager
             });
         }
 
-        private void RunScheduleNow(BackupSchedule s)
+        internal IEnumerable<Game> GamesWithSaves() => PlayniteApi.Database.Games.Where(g => HasSaveConfig(g.Id)).ToList();
+
+        internal void RunScheduleNow(BackupSchedule s)
         {
             backgroundTaskManager.RunTask($"ScheduledBackupNow_{s.Id}", () => RunScheduleAsync(s));
             PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_ScheduleStart_{Guid.NewGuid()}", L("MsgScheduleStarted"), NotificationType.Info));
@@ -590,6 +592,11 @@ namespace SaveManager
 
         private bool Confirm(string text)
         {
+            if (!IsFullscreen)
+            {
+                return PlayniteApi.Dialogs.ShowMessage(text, "Save Manager", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            }
+
             var items = new List<MenuItemModel>
             {
                 new MenuItemModel { Icon = "✕", Text = L("BtnCancel") },
@@ -762,6 +769,12 @@ namespace SaveManager
         /// <summary>Seletor de arquivos/pastas navegável por controle. Retorna null se cancelado.</summary>
         private string BrowsePath(bool folder, string start)
         {
+            // Desktop: diálogos normais do Windows.
+            if (!IsFullscreen)
+            {
+                return folder ? PlayniteApi.Dialogs.SelectFolder() : PlayniteApi.Dialogs.SelectFile("All files|*.*");
+            }
+
             var current = !string.IsNullOrEmpty(start) && Directory.Exists(start) ? Path.GetFullPath(start) : null;
             while (true)
             {

@@ -158,16 +158,7 @@ namespace SaveManager
                 }
             };
 
-            if (args.Games.Count == 1)
-            {
-                var optionsGame = args.Games[0];
-                yield return new GameMenuItem
-                {
-                    Description = L("GameOptions"),
-                    MenuSection = menuSection,
-                    Action = _ => ShowGameOptions(optionsGame)
-                };
-            }
+            // Opções de backup do jogo: no Desktop ficam na tela "Gerenciar saves"; no Fullscreen, no menu do jogo.
 
             // 还原备份 - 二级菜单
             if (args.Games.Count == 1)
@@ -304,7 +295,7 @@ namespace SaveManager
                 yield break;
             }
 
-            yield return new MainMenuItem { Description = L("Schedules"), MenuSection = menuSection, Action = _ => ShowSchedules() };
+            // Agendamentos: no Desktop ficam em Configurações > Extensões > Save Manager.
 
             // 导出全局配置
             yield return new MainMenuItem

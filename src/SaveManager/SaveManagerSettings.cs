@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -7,6 +8,7 @@ using System.Windows.Input;
 using Playnite.SDK;
 using Playnite.SDK.Data;
 using SaveManager.Models;
+using SaveManager.ViewModels;
 
 namespace SaveManager
 {
@@ -160,6 +162,45 @@ namespace SaveManager
 
         /// <summary>Agendamentos de backup (somente neste PC).</summary>
         public List<BackupSchedule> BackupSchedules { get; set; } = new List<BackupSchedule>();
+
+        /// <summary>Linhas do editor de agendamentos (somente interface).</summary>
+        [DontSerialize]
+        public ObservableCollection<ScheduleItemViewModel> ScheduleItems { get; private set; } = new ObservableCollection<ScheduleItemViewModel>();
+
+        [DontSerialize]
+        public ICommand AddScheduleCommand { get; private set; }
+
+        [DontSerialize]
+        private string editingSchedulesJson;
+
+        internal void RebuildScheduleItems()
+        {
+            if (BackupSchedules == null) BackupSchedules = new List<BackupSchedule>();
+            ScheduleItems = new ObservableCollection<ScheduleItemViewModel>(BackupSchedules.Select(CreateScheduleItem));
+            OnPropertyChanged(nameof(ScheduleItems));
+        }
+
+        private ScheduleItemViewModel CreateScheduleItem(BackupSchedule schedule)
+        {
+            return new ScheduleItemViewModel(schedule, plugin.UiCulture(), plugin.DescribeSchedule,
+                item =>
+                {
+                    BackupSchedules.Remove(item.Model);
+                    ScheduleItems.Remove(item);
+                },
+                item => plugin.RunScheduleNow(item.Model),
+                item =>
+                {
+                    if (Desktop.GameSelectionDialog.Show(plugin.PlayniteApi, item.Model, plugin.GamesWithSaves())) item.RefreshGames();
+                });
+        }
+
+        private void AddSchedule()
+        {
+            var schedule = new BackupSchedule { Frequency = ScheduleFrequency.Daily, Hour = 3, Minute = 0, LastRun = DateTime.Now };
+            BackupSchedules.Add(schedule);
+            ScheduleItems.Add(CreateScheduleItem(schedule));
+        }
 
         private bool syncConfigInBackground = false;
         private bool enableStatusTags = false;
@@ -319,6 +360,7 @@ namespace SaveManager
             this.plugin = plugin;
 
             // 初始化命令
+            AddScheduleCommand = new Playnite.SDK.RelayCommand(() => AddSchedule());
             BrowseBackupPathCommand = new Playnite.SDK.RelayCommand(() => BrowseBackupPath());
             ClearBackupPathCommand = new Playnite.SDK.RelayCommand(() => CustomBackupPath = string.Empty);
             GlobalExportCommand = new Playnite.SDK.RelayCommand(() => GlobalExport());
@@ -1401,6 +1443,8 @@ namespace SaveManager
             editingRestoreOnGameReinstall = RestoreOnGameReinstall;
             editingSyncConfigInBackground = SyncConfigInBackground;
             editingEnableStatusTags = EnableStatusTags;
+            editingSchedulesJson = Serialization.ToJson(BackupSchedules ?? new List<BackupSchedule>());
+            RebuildScheduleItems();
         }
 
         public void CancelEdit()
@@ -1420,6 +1464,11 @@ namespace SaveManager
             RestoreOnGameReinstall = editingRestoreOnGameReinstall;
             SyncConfigInBackground = editingSyncConfigInBackground;
             EnableStatusTags = editingEnableStatusTags;
+            if (editingSchedulesJson != null)
+            {
+                BackupSchedules = Serialization.FromJson<List<BackupSchedule>>(editingSchedulesJson) ?? new List<BackupSchedule>();
+                RebuildScheduleItems();
+            }
         }
 
         public void EndEdit()

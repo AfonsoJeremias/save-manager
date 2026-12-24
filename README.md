@@ -5,13 +5,6 @@
 [![GitHub release date](https://img.shields.io/github/release-date/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
-<br>
-
-[![Install](https://img.shields.io/badge/⬇_INSTALL_NOW-Click_to_Install_in_Playnite-6c5ce7?style=for-the-badge&logoColor=white)](https://playnite.link/addons.html#SaveManager)
-
-**[English]** | [中文](README_CN.md)
-
-</div>
 
 > [!NOTE]
 > **This repository is a fork** of the original **Save Manager** by [Jurangren](https://github.com/Jurangren/save-manager). All original features and credits belong to the original author.
@@ -66,12 +59,13 @@ Everything from the original plugin is kept; the following was added on top of i
 - Create **several schedules**: daily, weekly (choose the days) or monthly (choose the day), each at a chosen time (for example every Sunday at 03:00, every day at 22:00, the 1st of each month, weekends only).
 - Choose which games each schedule includes (default: all games with saves) and whether the backups are uploaded to the cloud.
 - Runs while Playnite is open; a run that was missed while Playnite was closed is done at the next start. Games that are running are skipped.
-- Open it from **Extensions → Save Manager → Backup schedules** (Desktop and Fullscreen).
+- Desktop: **Playnite Settings → Extensions → Save Manager → Backup schedules** (a normal editor with day checkboxes, time and game selection). Fullscreen: **Extensions → Save Manager → Backup schedules** (controller-friendly menu).
 
 ### ☁️ Cloud backups deleted while offline
 - If you delete a backup while the cloud is unreachable, only the local copy is removed. The extension now **remembers it** and, when the cloud is reachable again, asks: *a backup of {game} was found in the cloud that no longer has an association or local backup — delete it or keep it?*
 
 ### 🎯 Per-game settings
+In Desktop mode these are in the **Manage Saves** window, section *Game backup options* (saved with *Save configuration*). In Fullscreen they are in the game menu.
 - **Auto backup**: use global setting / on / off, per game.
 - **Number of auto backups to keep**, per game.
 - **Ignore patterns** (`*` and `?`, e.g. `*.log`, `cache`, `shadercache`). Ignored files are also preserved when restoring.
@@ -99,13 +93,26 @@ Everything from the original plugin is kept; the following was added on top of i
 ## 📸 Screenshots
 
 ### Main Interface
-![Main Interface](doc/img/Main_en.png)
+![Main Interface Desktop](doc/img/Main_Interface_Desktop.png)
+
+![Main Interface Fullscreen](doc/img/Main_Interface_Fullscreen.png)
 
 ### Context Menu
-![Context Menu](doc/img/Menu_en.png)
+![Context Menu Desktop](doc/img/Context_Menu_Desktop.png)
 
 ### Game Matching
-![Game Matching](doc/img/Match_en.png)
+![Game Matching Desktop](doc/img/Game_Matching_Desktop.png)
+
+![Game Matching Fullscrenn](doc/img/Game_Matching_Fullscreen.png)
+
+### Backup Schedules
+
+![Backup Schedule Fullscreen](doc/img/Backup_Schedules_Fullscreen.png)
+
+### Settings
+![Settings Desktop](doc/img/Settings_Desktop.png)
+
+![Settings Fullscreen](doc/img/Settings_Fullscreen.png)
 
 ## 📖 User Guide
 

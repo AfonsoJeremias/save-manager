@@ -490,4 +490,8 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerTypeManual" xml:space="preserve">Manual backup</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloud" xml:space="preserve">Upload to cloud</sys:String>
     <sys:String x:Key="LOCSaveManagerUploadToCloudDetail" xml:space="preserve">Upload the scheduled backups when cloud sync is enabled.</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseGames" xml:space="preserve">Choose games...</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">Files and folders to ignore</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">Use * and ? (for example *.log, cache, shadercache). Ignored items are not backed up and are kept when restoring.</sys:String>
+    <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">These options are saved with "Save configuration".</sys:String>
 </ResourceDictionary>

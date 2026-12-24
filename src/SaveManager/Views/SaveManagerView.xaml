@@ -86,6 +86,7 @@
                         <RowDefinition Height="*" MinHeight="80"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
                     <TextBlock Grid.Row="0" Style="{StaticResource HeaderText}" Text="{DynamicResource LOCSaveManagerSaveConfigTitle}"/>
@@ -306,8 +307,94 @@
                         </StackPanel>
                     </Border>
                     
+                    <!-- Opções de backup do jogo (Desktop) -->
+                    <Border Grid.Row="4" BorderBrush="{DynamicResource NormalBorderBrush}"
+                            BorderThickness="1" CornerRadius="4" Margin="0,8,0,0"
+                            Background="{DynamicResource ControlBackgroundBrush}">
+                        <StackPanel>
+                            <Button Command="{Binding ToggleOptionsExpandedCommand}"
+                                    HorizontalContentAlignment="Stretch"
+                                    Background="Transparent" BorderThickness="0" Padding="8,6">
+                                <TextBlock FontSize="13" Opacity="0.9">
+                                    <Run Text="⚙ "/>
+                                    <Run Text="{DynamicResource LOCSaveManagerGameOptions}"/>
+                                </TextBlock>
+                            </Button>
+
+                            <StackPanel Margin="8,0,8,8">
+                                <StackPanel.Style>
+                                    <Style TargetType="StackPanel">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOptionsExpanded}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+
+                                <TextBlock Text="{DynamicResource LOCSaveManagerOptionsSaveHint}"
+                                           FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource LOCSaveManagerAutoBackup}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <ComboBox SelectedIndex="{Binding AutoBackupModeIndex}" MinWidth="140"
+                                              ToolTip="{DynamicResource LOCSaveManagerDetailAutoBackup}">
+                                        <ComboBoxItem Content="{DynamicResource LOCSaveManagerUseGlobal}"/>
+                                        <ComboBoxItem Content="{DynamicResource LOCSaveManagerOn}"/>
+                                        <ComboBoxItem Content="{DynamicResource LOCSaveManagerOff}"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <TextBlock Text="{DynamicResource LOCSaveManagerMaxBackups}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                    <TextBox Text="{Binding MaxAutoBackupOverrideText, UpdateSourceTrigger=PropertyChanged}" Width="60"
+                                             ToolTip="{DynamicResource LOCSaveManagerDetailMaxBackups}"/>
+                                    <TextBlock Text="{DynamicResource LOCSaveManagerUseGlobal}" FontSize="11" Opacity="0.6" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                </StackPanel>
+
+                                <TextBlock Text="{DynamicResource LOCSaveManagerIgnorePatterns}" FontSize="12" FontWeight="SemiBold"/>
+                                <TextBlock Text="{DynamicResource LOCSaveManagerIgnorePatternsHint}"
+                                           FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,2,0,6"/>
+
+                                <Grid Margin="0,0,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox Text="{Binding NewPatternText, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="{DynamicResource LOCSaveManagerPatternHelp}"/>
+                                    <Button Grid.Column="1" Command="{Binding AddPatternCommand}" Padding="10,4" Margin="6,0,0,0"
+                                            Content="{DynamicResource LOCSaveManagerAddPattern}"/>
+                                </Grid>
+
+                                <Border BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="4" MaxHeight="100">
+                                    <ListBox ItemsSource="{Binding BackupExcludePatterns}" Background="Transparent" BorderThickness="0"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                        <ListBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="2">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{Binding}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                    <Button Grid.Column="1"
+                                                            Command="{Binding DataContext.RemovePatternCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="✕" Padding="6,2" FontSize="10" VerticalAlignment="Center"
+                                                            ToolTip="{DynamicResource LOCSaveManagerRemoveTooltip}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ListBox.ItemTemplate>
+                                    </ListBox>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
                     <!-- 配置按钮 -->
-                    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                    <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
                         <Button Command="{Binding ImportConfigCommand}" Margin="0,0,10,0" ToolTip="{DynamicResource LOCSaveManagerImportConfigTooltip}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="📥" Margin="0,0,6,0"/>

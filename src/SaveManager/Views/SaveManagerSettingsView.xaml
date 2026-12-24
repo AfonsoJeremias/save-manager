@@ -3,10 +3,12 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SaveManager.Views"
              mc:Ignorable="d" 
              d:DesignHeight="400" d:DesignWidth="500">
     <UserControl.Resources>
         <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
+        <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
     </UserControl.Resources>
     
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -49,6 +51,91 @@
         <TextBlock Text="{DynamicResource LOCSaveManagerZipWarning}" 
                    Opacity="0.6" Margin="0,30,0,0" FontStyle="Italic"/>
         
+        <!-- 计划备份 / Backup schedules -->
+        <Separator Margin="0,30,0,15" Background="{DynamicResource NormalBorderBrush}"/>
+
+        <TextBlock FontSize="14" FontWeight="SemiBold">
+            <Run Text="🕒 "/><Run Text="{DynamicResource LOCSaveManagerSchedules}"/>
+        </TextBlock>
+        <TextBlock Text="{DynamicResource LOCSaveManagerSchedulesHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,4,0,10"/>
+
+        <ItemsControl ItemsSource="{Binding ScheduleItems}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="4"
+                            Padding="10" Margin="0,0,0,8" Background="{DynamicResource ControlBackgroundBrush}">
+                        <StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold"/>
+                                </CheckBox>
+                                <Button Grid.Column="1" Command="{Binding RunNowCommand}" Padding="10,4" Margin="8,0,0,0"
+                                        Content="{DynamicResource LOCSaveManagerPromptRunNow}"/>
+                                <Button Grid.Column="2" Command="{Binding RemoveCommand}" Padding="10,4" Margin="8,0,0,0"
+                                        Content="✕" ToolTip="{DynamicResource LOCSaveManagerRemoveTooltip}"/>
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="{DynamicResource LOCSaveManagerFrequency}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox SelectedIndex="{Binding FrequencyIndex}" MinWidth="120">
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleDaily}"/>
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleWeekly}"/>
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleMonthly}"/>
+                                </ComboBox>
+
+                                <TextBlock Text="{DynamicResource LOCSaveManagerTime}" VerticalAlignment="Center" Margin="20,0,8,0"/>
+                                <ComboBox ItemsSource="{Binding HourOptions}" SelectedItem="{Binding Hour}" MinWidth="60"/>
+                                <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+                                <ComboBox ItemsSource="{Binding MinuteOptions}" SelectedItem="{Binding Minute}" MinWidth="60"/>
+
+                                <StackPanel Orientation="Horizontal" Visibility="{Binding IsMonthly, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="{DynamicResource LOCSaveManagerDayOfMonth}" VerticalAlignment="Center" Margin="20,0,8,0"/>
+                                    <ComboBox ItemsSource="{Binding DayOfMonthOptions}" SelectedItem="{Binding DayOfMonth}" MinWidth="60"
+                                              ToolTip="{DynamicResource LOCSaveManagerDayOfMonthDetail}"/>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsWeekly, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <CheckBox Content="{Binding MondayLabel}" IsChecked="{Binding Monday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding TuesdayLabel}" IsChecked="{Binding Tuesday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding WednesdayLabel}" IsChecked="{Binding Wednesday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding ThursdayLabel}" IsChecked="{Binding Thursday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding FridayLabel}" IsChecked="{Binding Friday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding SaturdayLabel}" IsChecked="{Binding Saturday}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding SundayLabel}" IsChecked="{Binding Sunday}"/>
+                            </WrapPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <TextBlock Text="{DynamicResource LOCSaveManagerGames}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding GamesSummary}" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                                <Button Command="{Binding ChooseGamesCommand}" Padding="10,4" Margin="12,0,0,0"
+                                        Content="{DynamicResource LOCSaveManagerChooseGames}"
+                                        ToolTip="{DynamicResource LOCSaveManagerGamesDetail}"/>
+                                <Button Command="{Binding AllGamesCommand}" Padding="10,4" Margin="8,0,0,0"
+                                        Content="{DynamicResource LOCSaveManagerAllGamesWithSaves}"/>
+                            </StackPanel>
+
+                            <CheckBox IsChecked="{Binding UploadToCloud}" Margin="0,10,0,0"
+                                      Content="{DynamicResource LOCSaveManagerUploadToCloud}"
+                                      ToolTip="{DynamicResource LOCSaveManagerUploadToCloudDetail}"/>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <Button Command="{Binding AddScheduleCommand}" HorizontalAlignment="Left" Padding="10,6" Margin="0,2,0,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="➕" Margin="0,0,6,0"/>
+                <TextBlock Text="{DynamicResource LOCSaveManagerNewSchedule}"/>
+            </StackPanel>
+        </Button>
+
         <!-- 分隔线 -->
         <Separator Margin="0,30,0,15" Background="{DynamicResource NormalBorderBrush}"/>
         
