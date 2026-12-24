@@ -5,6 +5,7 @@
 [![GitHub release date](https://img.shields.io/github/release-date/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
+</div>
 <br>
 
 > [!NOTE]
@@ -13,8 +14,6 @@
 > - Original repository: [Jurangren/save-manager](https://github.com/Jurangren/save-manager)
 >
 > This fork is currently at version **2.0.4** and adds the features listed in [What's added in this fork](#-whats-added-in-this-fork-204). The add-on store installs the **official** version only; to get the fork, install the `.pext` from this repository's [Releases](../../releases).
-
-</div>
 
 &emsp;&emsp;A **save manager plugin** designed for the Playnite game library. Easily backup, restore, and manage your PC game saves, and never worry about losing or corrupting your saves again!
 
@@ -129,8 +128,6 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
    - `{GameDir}`: The installation directory of the game.
    - `{EmulatorDir}`: The installation directory of the emulator used by the game.
 
-![Save Path Config](doc/img/Main_en.png)
-
 ### 2. Create Backup
 
 - **Method A**: Click the **"📦 Create Backup"** button in the Manager interface.
@@ -161,18 +158,6 @@ If you wish to **keep** certain local settings when restoring a save (e.g., reso
 - **Global Management**: Perform global import/export and open the plugin data directory in **Playnite Settings** → **Extensions** → **Save Manager**.
 
 ## 🛠️ Installation
-
-### Install the official version from the Playnite Add-on Database
-
-[![Install](https://img.shields.io/badge/⬇_INSTALL_NOW-Click_to_Install_in_Playnite-6c5ce7?style=for-the-badge&logoColor=white)](https://playnite.link/addons.html#SaveManager)
-
-> 👆 This installs the **official** version (without this fork's additions). Or follow the steps below to install it from the add-on store:
-
-1. Open Playnite → Press `F9` or go to **Add-ons** → **Browse**.
-2. Search for **"Save Manager"**.
-3. Click **Install**.
-4. Restart Playnite.
-
 ### Install this fork (manual)
 1. Download the latest `.pext` plugin file from this fork's [Releases](../../releases).
 2. Drag and drop it into the Playnite window or go to **Add-ons** -> **Install from file**.
@@ -244,7 +229,6 @@ Contributions are welcome! You can:
 ## 📄 License
 
 This project is licensed under the AGPL3.0 License.
-
 ---
 
 *Made with ❤️ for Playnite gamers*
