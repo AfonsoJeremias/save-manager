@@ -5,6 +5,7 @@
 [![GitHub release date](https://img.shields.io/github/release-date/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
+<br>
 
 > [!NOTE]
 > **This repository is a fork** of the original **Save Manager** by [Jurangren](https://github.com/Jurangren/save-manager). All original features and credits belong to the original author.
@@ -12,6 +13,8 @@
 > - Original repository: [Jurangren/save-manager](https://github.com/Jurangren/save-manager)
 >
 > This fork is currently at version **2.0.4** and adds the features listed in [What's added in this fork](#-whats-added-in-this-fork-204). The add-on store installs the **official** version only; to get the fork, install the `.pext` from this repository's [Releases](../../releases).
+
+</div>
 
 &emsp;&emsp;A **save manager plugin** designed for the Playnite game library. Easily backup, restore, and manage your PC game saves, and never worry about losing or corrupting your saves again!
 
@@ -106,6 +109,7 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
 ![Game Matching Fullscrenn](doc/img/Game_Matching_Fullscreen.png)
 
 ### Backup Schedules
+![Backup Schedule Desktop](doc/img/Backup_Schedules_Desktop.png)
 
 ![Backup Schedule Fullscreen](doc/img/Backup_Schedules_Fullscreen.png)
 
