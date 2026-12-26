@@ -151,7 +151,6 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
    - `{GameDir}`: The installation directory of the game.
    - `{EmulatorDir}`: The installation directory of the emulator used by the game.
 
-![Save Path Config](doc/img/Main_en.png)
 ### 2. Create Backup
 
 - **Method A**: Click the **"📦 Create Backup"** button in the Manager interface.
