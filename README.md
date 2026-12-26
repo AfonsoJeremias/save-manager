@@ -5,6 +5,7 @@
 [![GitHub release date](https://img.shields.io/github/release-date/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub release (latest by date)](https://img.shields.io/github/v/release/AfonsoJeremias/save-manager)](https://github.com/AfonsoJeremias/save-manager/releases)
 [![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
+</div>
 <br>
 
 </div>
@@ -151,7 +152,6 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
    - `{EmulatorDir}`: The installation directory of the emulator used by the game.
 
 ![Save Path Config](doc/img/Main_en.png)
-
 ### 2. Create Backup
 
 - **Method A**: Click the **"📦 Create Backup"** button in the Manager interface.
@@ -182,7 +182,10 @@ If you wish to **keep** certain local settings when restoring a save (e.g., reso
 - **Global Management**: Perform global import/export and open the plugin data directory in **Playnite Settings** → **Extensions** → **Save Manager**.
 
 ## 🛠️ Installation
+<<<<<<< HEAD
 
+=======
+>>>>>>> 5bce0fbfcce63c3151536883a0a0a2fbe5cece39
 ### Install this fork (manual)
 1. Download the latest `.pext` plugin file from this fork's [Releases](../../releases).
 2. Drag and drop it into the Playnite window or go to **Add-ons** -> **Install from file**.
@@ -254,7 +257,6 @@ Contributions are welcome! You can:
 ## 📄 License
 
 This project is licensed under the AGPL3.0 License.
-
 ---
 
 *Made with ❤️ for Playnite gamers*
