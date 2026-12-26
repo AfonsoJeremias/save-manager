@@ -22,8 +22,23 @@ namespace SaveManager.Desktop
 
         private const string Template = @"
 <DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>
-  <CheckBox IsChecked='{Binding IsSelected, Mode=TwoWay}' Content='{Binding Name}' Margin='2,3'/>
+  <CheckBox IsChecked='{Binding IsSelected, Mode=TwoWay}' Content='{Binding Name}' Margin='2,4' Foreground='{DynamicResource TextBrush}'/>
 </DataTemplate>";
+
+        /// <summary>Escolha dos perfis de um agendamento (ProfileMode = 2).</summary>
+        public static bool ShowProfiles(IPlayniteAPI api, BackupSchedule schedule, IEnumerable<GameSaveConfig> profiles)
+        {
+            var options = profiles.OrderBy(p => p.GameName).Select(p => new Option
+            {
+                Id = p.ConfigId,
+                Name = p.GameName,
+                IsSelected = schedule.ProfileIds.Contains(p.ConfigId)
+            }).ToList();
+
+            if (!RunDialog(api, ResourceProvider.GetString("LOCSaveManagerProfiles"), options)) return false;
+            schedule.ProfileIds = options.Where(o => o.IsSelected).Select(o => o.Id).ToList();
+            return true;
+        }
 
         /// <summary>Retorna true se o usuário confirmou. Selecionar todos equivale a "todos os jogos com saves".</summary>
         public static bool Show(IPlayniteAPI api, BackupSchedule schedule, IEnumerable<Game> games)
@@ -35,16 +50,26 @@ namespace SaveManager.Desktop
                 IsSelected = schedule.GameIds.Count == 0 || schedule.GameIds.Contains(g.Id)
             }).ToList();
 
+            if (!RunDialog(api, ResourceProvider.GetString("LOCSaveManagerGames"), options)) return false;
+            var selected = options.Where(o => o.IsSelected).Select(o => o.Id).ToList();
+            if (selected.Count == 0) return false; // nada marcado: mantém o que já estava
+            schedule.GameIds.Clear();
+            if (selected.Count != options.Count) schedule.GameIds.AddRange(selected);
+            return true;
+        }
+
+        private static bool RunDialog(IPlayniteAPI api, string title, List<Option> options)
+        {
             var window = api.Dialogs.CreateWindow(new WindowCreationOptions
             {
                 ShowMinimizeButton = false,
                 ShowMaximizeButton = false,
                 ShowCloseButton = true
             });
-            window.Title = ResourceProvider.GetString("LOCSaveManagerGames");
+            window.Title = title;
             window.Owner = api.Dialogs.GetCurrentAppWindow();
-            window.Width = 460;
-            window.Height = 560;
+            window.Width = 540;
+            window.Height = 640;
             window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
             var root = new Grid { Margin = new Thickness(16) };
@@ -68,12 +93,7 @@ namespace SaveManager.Desktop
             window.Content = root;
             window.ShowDialog();
 
-            if (!confirmed) return false;
-            var selected = options.Where(o => o.IsSelected).Select(o => o.Id).ToList();
-            if (selected.Count == 0) return false; // nada marcado: mantém o que já estava
-            schedule.GameIds.Clear();
-            if (selected.Count != options.Count) schedule.GameIds.AddRange(selected);
-            return true;
+            return confirmed;
         }
     }
 }

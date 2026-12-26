@@ -455,7 +455,7 @@ namespace SaveManager.ViewModels
             allGames = playniteApi.Database.Games.ToList();
 
             // 获取所有游戏配置
-            var configs = backupService.GetAllGameConfigs();
+            var configs = backupService.GetMatchableConfigs();
 
             foreach (var config in configs)
             {
@@ -497,7 +497,7 @@ namespace SaveManager.ViewModels
             allGames = playniteApi.Database.Games.ToList();
 
             // 获取所有游戏配置，但只处理指定的配置ID
-            var configs = backupService.GetAllGameConfigs()
+            var configs = backupService.GetMatchableConfigs()
                 .Where(c => filterConfigIds.Contains(c.ConfigId))
                 .ToList();
 
@@ -543,7 +543,7 @@ namespace SaveManager.ViewModels
             allGames = playniteApi.Database.Games.ToList();
 
             // 获取所有未匹配到当前游戏的配置
-            var configs = backupService.GetAllGameConfigs()
+            var configs = backupService.GetMatchableConfigs()
                 .Where(c => !c.ContainsGameId(preSelectedGame.Id))
                 .ToList();
 

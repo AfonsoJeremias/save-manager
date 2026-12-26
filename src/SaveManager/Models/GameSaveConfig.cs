@@ -112,6 +112,12 @@ namespace SaveManager.Models
         /// </summary>
         public bool DisableAutoMatch { get; set; } = false;
 
+        /// <summary>True quando é um perfil (pastas/arquivos sem jogo associado, ex.: configurações de emuladores).</summary>
+        public bool IsProfile { get; set; } = false;
+
+        /// <summary>Nome da pasta do perfil em Backups/Profiles (fixo desde a criação).</summary>
+        public string ProfileFolder { get; set; }
+
         /// <summary>null = usar a configuração global.</summary>
         public bool? AutoBackupOverride { get; set; }
 

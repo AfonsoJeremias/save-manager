@@ -494,4 +494,35 @@
     <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">忽略的文件和文件夹</sys:String>
     <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">可使用 * 和 ?（例如 *.log、cache、shadercache）。被忽略的项目不会被备份，还原时也会被保留。</sys:String>
     <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">这些选项会在点击“保存配置”时保存。</sys:String>
+    <sys:String x:Key="LOCSaveManagerAllProfiles" xml:space="preserve">所有配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseProfiles" xml:space="preserve">选择配置档案...</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailEnableProfiles" xml:space="preserve">配置档案用于备份不属于游戏的文件夹和文件（例如模拟器设置），显示在扩展菜单中“游戏匹配”的下方。</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableProfiles" xml:space="preserve">启用配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreHint" xml:space="preserve">具有这些名称的文件和文件夹会在所有游戏和配置档案的备份中被跳过（例如 remote、cache、*.log），支持 * 和 ?。还原时这些项目也会被保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreTitle" xml:space="preserve">按名称忽略（所有游戏和配置档案）</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGames" xml:space="preserve">包含游戏</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGamesDetail" xml:space="preserve">关闭后此计划仅用于配置档案。</sys:String>
+    <sys:String x:Key="LOCSaveManagerManageProfile" xml:space="preserve">管理</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteProfile" xml:space="preserve">要删除配置档案“{0}”及其所有本地备份吗？</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanCloudNotification" xml:space="preserve">在云端发现“{0}”的备份（{1}），但它已没有关联或本地备份（于 {2} 在云端无法访问时被删除）。点击此处选择从云端删除或保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleteFailed" xml:space="preserve">无法删除“{0}”（{1}）的云端备份，稍后会再次询问。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleted" xml:space="preserve">已删除“{0}”（{1}）的云端备份。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadEnd" xml:space="preserve">待上传备份已于 {0} 完成（耗时 {1}）。&#x0a;成功：{2} • 失败：{3} • 本机已不存在：{4}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadStart" xml:space="preserve">已恢复连接：正在上传 {0} 个离线时创建的备份（开始于 {1}）。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgProfileExists" xml:space="preserve">已存在同名的配置档案。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleEndedAt" xml:space="preserve">计划备份（{0}）已于 {1} 完成，耗时 {2}。&#x0a;已创建备份：{3} • 失败：{4} • 跳过：{5}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleStartedAt" xml:space="preserve">计划备份（{0}）于 {1} 开始：共 {2} 项。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleUploads" xml:space="preserve">已上传到云端的文件：{0} • 失败：{1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUploadsWillRetry" xml:space="preserve">失败的上传已被记录，连接恢复后会重试。</sys:String>
+    <sys:String x:Key="LOCSaveManagerNProfiles" xml:space="preserve">{0} 个配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfile" xml:space="preserve">新建配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfileDetail" xml:space="preserve">创建配置档案，用于备份不属于游戏的文件夹和文件。</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoProfiles" xml:space="preserve">不含配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileInfo" xml:space="preserve">{0} 个路径 • {1} 个备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileNamePrompt" xml:space="preserve">配置档案名称：</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfiles" xml:space="preserve">配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesHint" xml:space="preserve">备份不属于游戏的文件夹和文件。每个配置档案的备份保存在 Backups/Profiles/{名称}。</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesInScheduleDetail" xml:space="preserve">选择此计划是否同时备份配置档案：无、全部或仅所选。</sys:String>
+    <sys:String x:Key="LOCSaveManagerRenameProfile" xml:space="preserve">重命名</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectedProfiles" xml:space="preserve">仅所选配置档案</sys:String>
 </ResourceDictionary>

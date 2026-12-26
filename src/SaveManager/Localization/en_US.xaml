@@ -494,4 +494,35 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">Files and folders to ignore</sys:String>
     <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">Use * and ? (for example *.log, cache, shadercache). Ignored items are not backed up and are kept when restoring.</sys:String>
     <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">These options are saved with "Save configuration".</sys:String>
+    <sys:String x:Key="LOCSaveManagerAllProfiles" xml:space="preserve">All profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseProfiles" xml:space="preserve">Choose profiles...</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailEnableProfiles" xml:space="preserve">Profiles back up folders and files that do not belong to a game (for example emulator settings). They appear below Game Matching in the Extensions menu.</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableProfiles" xml:space="preserve">Enable profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreHint" xml:space="preserve">Files and folders with these names are skipped in every backup of every game and profile (for example remote, cache, *.log). Use * and ?. Ignored items are also kept when restoring.</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreTitle" xml:space="preserve">Ignore by name (all games and profiles)</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGames" xml:space="preserve">Include games</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGamesDetail" xml:space="preserve">Turn off to run this schedule only for profiles.</sys:String>
+    <sys:String x:Key="LOCSaveManagerManageProfile" xml:space="preserve">Manage</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteProfile" xml:space="preserve">Delete the profile "{0}" and all of its local backups?</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanCloudNotification" xml:space="preserve">A backup of "{0}" ({1}) was found in the cloud, but it no longer has an association or a local backup (it was deleted on {2} while the cloud was unreachable). Click here to delete it from the cloud or keep it.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleteFailed" xml:space="preserve">Could not delete the cloud backup of "{0}" ({1}). It will be offered again later.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleted" xml:space="preserve">Cloud backup of "{0}" ({1}) deleted.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadEnd" xml:space="preserve">Pending uploads finished at {0} (took {1}).&#x0a;Uploaded: {2} • failed: {3} • no longer on this PC: {4}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadStart" xml:space="preserve">Connection is back: uploading {0} backup(s) made offline (started {1}).</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgProfileExists" xml:space="preserve">A profile with this name already exists.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleEndedAt" xml:space="preserve">Scheduled backup ({0}) finished at {1} — took {2}.&#x0a;Backups created: {3} • failed: {4} • skipped: {5}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleStartedAt" xml:space="preserve">Scheduled backup ({0}) started at {1}: {2} item(s) to back up.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleUploads" xml:space="preserve">Files uploaded to the cloud: {0} • failed: {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUploadsWillRetry" xml:space="preserve">Failed uploads were saved and will be retried when the connection is back.</sys:String>
+    <sys:String x:Key="LOCSaveManagerNProfiles" xml:space="preserve">{0} profile(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfile" xml:space="preserve">New profile</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfileDetail" xml:space="preserve">Create a profile to back up folders and files that do not belong to a game.</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoProfiles" xml:space="preserve">No profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileInfo" xml:space="preserve">{0} path(s) • {1} backup(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileNamePrompt" xml:space="preserve">Profile name:</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfiles" xml:space="preserve">Profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesHint" xml:space="preserve">Back up folders and files that do not belong to a game. Each profile keeps its backups in Backups/Profiles/{name}.</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesInScheduleDetail" xml:space="preserve">Choose whether this schedule also backs up profiles: none, all of them or only the ones you pick.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRenameProfile" xml:space="preserve">Rename</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectedProfiles" xml:space="preserve">Only selected profiles</sys:String>
 </ResourceDictionary>

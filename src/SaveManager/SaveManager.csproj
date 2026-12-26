@@ -51,6 +51,8 @@
   <ItemGroup>
     <Compile Include="SaveManagerPlugin.cs" />
     <Compile Include="SaveManagerPlugin.Extras.cs" />
+    <Compile Include="SaveManagerPlugin.Profiles.cs" />
+    <Compile Include="Services\PendingCloudUploadStore.cs" />
     <Compile Include="ViewModels\FullscreenMenu.cs" />
     <Compile Include="ViewModels\GameSelectionDialog.cs" />
     <Compile Include="ViewModels\ScheduleItemViewModel.cs" />

@@ -1,5 +1,7 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace SaveManager.Services
@@ -8,6 +10,59 @@ namespace SaveManager.Services
     {
         public const string GameDirVariable = "{GameDir}";
         public const string EmulatorDirVariable = "{EmulatorDir}";
+        public const string PlayniteDirVariable = "{PlayniteDir}";
+        public const string PlayniteDataVariable = "{PlayniteData}";
+
+        /// <summary>Pasta de instalação do Playnite (definida pelo plugin ao iniciar).</summary>
+        public static string PlayniteDir { get; set; }
+
+        /// <summary>Pasta de dados do Playnite (biblioteca e configurações).</summary>
+        public static string PlayniteDataDir { get; set; }
+
+        /// <summary>
+        /// Variáveis conhecidas, da mais específica para a menos específica.
+        /// Além destas, qualquer variável de ambiente do Windows (%NOME%) é aceita ao resolver.
+        /// </summary>
+        public static List<KeyValuePair<string, string>> KnownVariables()
+        {
+            var user = Folder(Environment.SpecialFolder.UserProfile);
+            var list = new List<KeyValuePair<string, string>>
+            {
+                new KeyValuePair<string, string>(PlayniteDataVariable, PlayniteDataDir),
+                new KeyValuePair<string, string>(PlayniteDirVariable, PlayniteDir),
+                new KeyValuePair<string, string>("%LOCALLOW%", string.IsNullOrEmpty(user) ? null : Path.Combine(user, "AppData", "LocalLow")),
+                new KeyValuePair<string, string>("%SAVEDGAMES%", string.IsNullOrEmpty(user) ? null : Path.Combine(user, "Saved Games")),
+                new KeyValuePair<string, string>("%LOCALAPPDATA%", Folder(Environment.SpecialFolder.LocalApplicationData)),
+                new KeyValuePair<string, string>("%APPDATA%", Folder(Environment.SpecialFolder.ApplicationData)),
+                new KeyValuePair<string, string>("%PROGRAMDATA%", Folder(Environment.SpecialFolder.CommonApplicationData)),
+                new KeyValuePair<string, string>("%DOCUMENTS%", Folder(Environment.SpecialFolder.MyDocuments)),
+                new KeyValuePair<string, string>("%DESKTOP%", Folder(Environment.SpecialFolder.DesktopDirectory)),
+                new KeyValuePair<string, string>("%PROGRAMFILES(X86)%", Folder(Environment.SpecialFolder.ProgramFilesX86)),
+                new KeyValuePair<string, string>("%PROGRAMFILES%", Folder(Environment.SpecialFolder.ProgramFiles)),
+                new KeyValuePair<string, string>("%PUBLIC%", Environment.GetEnvironmentVariable("PUBLIC")),
+                new KeyValuePair<string, string>("%USERPROFILE%", user)
+            };
+            return list.Where(p => !string.IsNullOrWhiteSpace(p.Value))
+                       .OrderByDescending(p => p.Value.Length).ToList();
+        }
+
+        private static string Folder(Environment.SpecialFolder f)
+        {
+            try { return Environment.GetFolderPath(f); } catch { return null; }
+        }
+
+        /// <summary>Troca os tokens do Playnite e os extras do Windows pelos caminhos reais.</summary>
+        private static string ExpandKnownVariables(string path)
+        {
+            foreach (var variable in KnownVariables())
+            {
+                if (path.IndexOf(variable.Key, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    path = Regex.Replace(path, Regex.Escape(variable.Key), variable.Value.Replace("$", "$$"), RegexOptions.IgnoreCase);
+                }
+            }
+            return path;
+        }
 
         /// <summary>
         /// 检查两个路径是否在同一个盘符
@@ -86,13 +141,16 @@ namespace SaveManager.Services
                     }
                 }
 
-                // 3. 转换为系统相对路径（替换环境变量）
-                // 重点处理用户目录
-                var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                if (!string.IsNullOrEmpty(userProfile) && fullPath.StartsWith(userProfile, StringComparison.OrdinalIgnoreCase))
+                // 3. Variáveis do Playnite e do Windows (a mais específica vence: ex. %LOCALAPPDATA% antes de %USERPROFILE%)
+                foreach (var variable in KnownVariables())
                 {
-                    var relative = fullPath.Substring(userProfile.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                    return Path.Combine("%USERPROFILE%", relative);
+                    var root = variable.Value.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                    if (absPath.Equals(root, StringComparison.OrdinalIgnoreCase)) return variable.Key;
+                    if (absPath.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                    {
+                        var relative = absPath.Substring(root.Length).TrimStart(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                        return Path.Combine(variable.Key, relative);
+                    }
                 }
 
                 return fullPath;
@@ -133,7 +191,8 @@ namespace SaveManager.Services
                     resolved = resolved.Replace(EmulatorDirVariable, emulatorDir);
                 }
 
-                // 3. 替换环境变量
+                // 3. Variáveis do Playnite/Windows e variáveis de ambiente
+                resolved = ExpandKnownVariables(resolved);
                 resolved = Environment.ExpandEnvironmentVariables(resolved);
 
                 // 4. 规范化路径 (处理 ..\ 等相对符号)

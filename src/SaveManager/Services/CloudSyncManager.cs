@@ -52,6 +52,9 @@ namespace SaveManager.Services
         /// <summary>Backups apagados no PC cujo arquivo na nuvem ficou pendente (offline/erro).</summary>
         public PendingCloudDeletionStore PendingDeletions { get; }
 
+        /// <summary>Backups feitos sem conseguir enviar para a nuvem (serão reenviados quando houver conexão).</summary>
+        public PendingCloudUploadStore PendingUploads { get; }
+
         public string GetRemoteBackupPath(Guid configId, string backupFileName)
         {
             return $"{rcloneService.GetRemoteGamePath(configId)}/{backupFileName}";
@@ -70,6 +73,7 @@ namespace SaveManager.Services
             this.playniteApi = playniteApi;
             this.logger = logger;
             PendingDeletions = new PendingCloudDeletionStore(dataPath, logger);
+            PendingUploads = new PendingCloudUploadStore(dataPath, logger);
         }
 
         /// <summary>
@@ -242,7 +246,7 @@ namespace SaveManager.Services
 
                 // 同步后检查新增的配置
                 var newConfigs = backupService.GetAllGameConfigs()
-                    .Where(c => !existingConfigIds.Contains(c.ConfigId))
+                    .Where(c => !c.IsProfile && !existingConfigIds.Contains(c.ConfigId))
                     .ToList();
 
                 result.NewConfigIds = newConfigs.Select(c => c.ConfigId).ToList();
@@ -643,6 +647,7 @@ namespace SaveManager.Services
                 if (!File.Exists(localBackupPath))
                 {
                     logger.Error($"Local backup file not found: {localBackupPath}");
+                    PendingUploads.Remove(backup.ConfigId, backup.BackupFilePath);
                     return false;
                 }
 
@@ -675,14 +680,18 @@ namespace SaveManager.Services
                     await UploadConfigToCloudAsync();
 
                     logger.Info($"Backup {backup.Name} uploaded to cloud successfully");
+                    PendingUploads.Remove(backup.ConfigId, backup.BackupFilePath);
                     return true;
                 }
 
+                // Offline ou erro: o backup local existe; lembra para enviar quando a conexão voltar.
+                PendingUploads.Add(backup.ConfigId, gameName, backup.Name, backup.BackupFilePath);
                 return false;
             }
             catch (Exception ex)
             {
                 logger.Error(ex, $"Failed to upload backup {backup.Name} to cloud");
+                PendingUploads.Add(backup.ConfigId, gameName, backup.Name, backup.BackupFilePath);
                 return false;
             }
         }

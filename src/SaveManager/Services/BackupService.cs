@@ -42,6 +42,18 @@ namespace SaveManager.Services
         /// <summary>Disparado sempre que configurações ou backups são gravados.</summary>
         public event Action DataChanged;
 
+        /// <summary>Padrões de nomes ignorados em todos os backups (jogos e perfis). Definido pelo plugin.</summary>
+        public Func<List<string>> GlobalExcludePatterns { get; set; }
+
+        private List<string> EffectivePatterns(GameSaveConfig config)
+        {
+            var result = new List<string>();
+            if (config?.BackupExcludePatterns != null) result.AddRange(config.BackupExcludePatterns);
+            var global = GlobalExcludePatterns?.Invoke();
+            if (global != null) result.AddRange(global);
+            return result;
+        }
+
         private int runningOperations;
         public bool IsBusy => runningOperations > 0;
 
@@ -361,6 +373,82 @@ namespace SaveManager.Services
             }
         }
 
+        /// <summary>Configurações que podem ser associadas a jogos (todas, exceto os perfis).</summary>
+        public List<GameSaveConfig> GetMatchableConfigs()
+        {
+            lock (dataLock)
+            {
+                return gameConfigs.Values.Where(c => !c.IsProfile).ToList();
+            }
+        }
+
+        public List<GameSaveConfig> GetAllProfiles()
+        {
+            lock (dataLock)
+            {
+                return gameConfigs.Values.Where(c => c.IsProfile).OrderBy(c => c.GameName).ToList();
+            }
+        }
+
+        /// <summary>Cria um perfil. O Id do perfil é o próprio ConfigId (usado como "id de jogo").</summary>
+        public GameSaveConfig CreateProfile(string name)
+        {
+            name = (name ?? string.Empty).Trim();
+            if (name.Length == 0) throw new ArgumentException("Profile name is empty.");
+
+            lock (dataLock)
+            {
+                if (gameConfigs.Values.Any(c => c.IsProfile && string.Equals(c.GameName, name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException(ResourceProvider.GetString("LOCSaveManagerMsgProfileExists"));
+                }
+
+                var folder = SanitizeFileName(name);
+                var unique = folder;
+                var n = 2;
+                while (gameConfigs.Values.Any(c => c.IsProfile && string.Equals(c.ProfileFolder, unique, StringComparison.OrdinalIgnoreCase)))
+                {
+                    unique = $"{folder} ({n++})";
+                }
+
+                var profile = new GameSaveConfig
+                {
+                    ConfigId = Guid.NewGuid(),
+                    GameName = name,
+                    IsProfile = true,
+                    ProfileFolder = unique
+                };
+                profile.GameIds.Add(profile.ConfigId);
+                gameConfigs[profile.ConfigId] = profile;
+                RebuildGameIdIndex();
+                SaveData();
+                return profile;
+            }
+        }
+
+        public void RenameProfile(GameSaveConfig profile, string newName)
+        {
+            newName = (newName ?? string.Empty).Trim();
+            if (newName.Length == 0) return;
+            lock (dataLock)
+            {
+                if (gameConfigs.Values.Any(c => c.IsProfile && c.ConfigId != profile.ConfigId && string.Equals(c.GameName, newName, StringComparison.OrdinalIgnoreCase)))
+                {
+                    throw new InvalidOperationException(ResourceProvider.GetString("LOCSaveManagerMsgProfileExists"));
+                }
+                profile.GameName = newName; // a pasta dos backups continua a mesma
+                SaveData();
+            }
+        }
+
+        /// <summary>Remove o perfil e os backups locais. Devolve os backups removidos (para limpar a nuvem).</summary>
+        public List<SaveBackup> DeleteProfile(GameSaveConfig profile)
+        {
+            var removed = GetBackupsByConfigId(profile.ConfigId).ToList();
+            DeleteGameConfig(profile.ConfigId);
+            return removed;
+        }
+
         /// <summary>
         /// 通过游戏名称获取配置（忽略大小写）
         /// </summary>
@@ -369,7 +457,7 @@ namespace SaveManager.Services
             lock (dataLock)
             {
                 if (string.IsNullOrEmpty(gameName)) return null;
-                return gameConfigs.Values.FirstOrDefault(c => 
+                return gameConfigs.Values.Where(c => !c.IsProfile).FirstOrDefault(c => 
                     c.GameName != null && c.GameName.Equals(gameName, StringComparison.OrdinalIgnoreCase));
             }
         }
@@ -699,7 +787,7 @@ namespace SaveManager.Services
             backup.BackupFilePath = GetRelativeBackupPath(fullBackupPath);
 
             // 创建ZIP文件（包含备份信息）
-            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, description ?? "", config.BackupExcludePatterns, onFile, token);
+            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, description ?? "", EffectivePatterns(config), onFile, token);
 
             // 获取文件大小
             var fileInfo = new FileInfo(fullBackupPath);
@@ -908,7 +996,7 @@ namespace SaveManager.Services
             backup.BackupFilePath = GetRelativeBackupPath(fullBackupPath);
 
             // 创建ZIP文件
-            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, backup.Description, config.BackupExcludePatterns, null, CancellationToken.None);
+            CreateZipBackup(config.SavePaths, fullBackupPath, installDir, emulatorDir, gameName, backup.Description, EffectivePatterns(config), null, CancellationToken.None);
 
             // 获取文件大小
             var fileInfo = new FileInfo(fullBackupPath);
@@ -1172,7 +1260,7 @@ namespace SaveManager.Services
                     EnsureFreeSpace(target, size);
                 }
 
-                var backupPatterns = GetConfigByConfigId(backup.ConfigId)?.BackupExcludePatterns;
+                var backupPatterns = EffectivePatterns(GetConfigByConfigId(backup.ConfigId));
 
                 foreach (var mapping in mappings)
                 {
@@ -1701,6 +1789,12 @@ namespace SaveManager.Services
         /// </summary>
         public string GetGameBackupDirectory(Guid configId, string gameName = null)
         {
+            var config = GetConfigByConfigId(configId);
+            if (config != null && config.IsProfile && !string.IsNullOrEmpty(config.ProfileFolder))
+            {
+                // Perfis: Backups/Profiles/{NomeDoPerfil}
+                return Path.Combine(GetEffectiveBackupRoot(configId), "Profiles", config.ProfileFolder);
+            }
             return Path.Combine(GetEffectiveBackupRoot(configId), configId.ToString());
         }
 

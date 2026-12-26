@@ -192,7 +192,12 @@ namespace SaveManager
                 item =>
                 {
                     if (Desktop.GameSelectionDialog.Show(plugin.PlayniteApi, item.Model, plugin.GamesWithSaves())) item.RefreshGames();
-                });
+                },
+                item =>
+                {
+                    if (Desktop.GameSelectionDialog.ShowProfiles(plugin.PlayniteApi, item.Model, plugin.GetBackupService().GetAllProfiles())) item.RefreshProfiles();
+                },
+                EnableProfiles);
         }
 
         private void AddSchedule()
@@ -200,6 +205,61 @@ namespace SaveManager
             var schedule = new BackupSchedule { Frequency = ScheduleFrequency.Daily, Hour = 3, Minute = 0, LastRun = DateTime.Now };
             BackupSchedules.Add(schedule);
             ScheduleItems.Add(CreateScheduleItem(schedule));
+        }
+
+        private bool enableProfiles = false;
+
+        /// <summary>Ativa os perfis (backups de pastas/arquivos que não pertencem a jogos).</summary>
+        public bool EnableProfiles
+        {
+            get => enableProfiles;
+            set => SetValue(ref enableProfiles, value);
+        }
+
+        /// <summary>Nomes (com * e ?) de arquivos e pastas ignorados em todos os backups.</summary>
+        public List<string> GlobalExcludePatterns { get; set; } = new List<string>();
+
+        [DontSerialize]
+        public ObservableCollection<string> GlobalExcludePatternItems { get; private set; } = new ObservableCollection<string>();
+
+        [DontSerialize]
+        private string newGlobalPattern = string.Empty;
+
+        [DontSerialize]
+        public string NewGlobalPattern
+        {
+            get => newGlobalPattern;
+            set => SetValue(ref newGlobalPattern, value);
+        }
+
+        [DontSerialize]
+        public ICommand AddGlobalPatternCommand { get; private set; }
+
+        [DontSerialize]
+        public ICommand RemoveGlobalPatternCommand { get; private set; }
+
+        [DontSerialize]
+        private string editingGlobalPatternsJson;
+
+        [DontSerialize]
+        private bool editingEnableProfiles;
+
+        internal void RebuildGlobalPatternItems()
+        {
+            if (GlobalExcludePatterns == null) GlobalExcludePatterns = new List<string>();
+            GlobalExcludePatternItems = new ObservableCollection<string>(GlobalExcludePatterns);
+            OnPropertyChanged(nameof(GlobalExcludePatternItems));
+        }
+
+        private void AddGlobalPattern()
+        {
+            var text = (NewGlobalPattern ?? string.Empty).Trim();
+            if (text.Length == 0) return;
+            if (!GlobalExcludePatternItems.Any(p => string.Equals(p, text, StringComparison.OrdinalIgnoreCase)))
+            {
+                GlobalExcludePatternItems.Add(text);
+            }
+            NewGlobalPattern = string.Empty;
         }
 
         private bool syncConfigInBackground = false;
@@ -361,6 +421,8 @@ namespace SaveManager
 
             // 初始化命令
             AddScheduleCommand = new Playnite.SDK.RelayCommand(() => AddSchedule());
+            AddGlobalPatternCommand = new Playnite.SDK.RelayCommand(() => AddGlobalPattern());
+            RemoveGlobalPatternCommand = new Playnite.SDK.RelayCommand<string>(p => GlobalExcludePatternItems.Remove(p));
             BrowseBackupPathCommand = new Playnite.SDK.RelayCommand(() => BrowseBackupPath());
             ClearBackupPathCommand = new Playnite.SDK.RelayCommand(() => CustomBackupPath = string.Empty);
             GlobalExportCommand = new Playnite.SDK.RelayCommand(() => GlobalExport());
@@ -417,6 +479,8 @@ namespace SaveManager
                         RestoreOnGameReinstall = savedSettings.RestoreOnGameReinstall;
                         SyncConfigInBackground = savedSettings.SyncConfigInBackground;
                         BackupSchedules = savedSettings.BackupSchedules ?? new List<BackupSchedule>();
+                        EnableProfiles = savedSettings.EnableProfiles;
+                        GlobalExcludePatterns = savedSettings.GlobalExcludePatterns ?? new List<string>();
                         EnableStatusTags = savedSettings.EnableStatusTags;
                         ShowSidebarButton = savedSettings.ShowSidebarButton;
                         // 云同步设置
@@ -824,7 +888,7 @@ namespace SaveManager
                                 {
                                     // 检查新增配置并显示匹配对话框
                                     var newConfigs = plugin.GetBackupService().GetAllGameConfigs()
-                                        .Where(c => !existingConfigIds.Contains(c.ConfigId))
+                                        .Where(c => !c.IsProfile && !existingConfigIds.Contains(c.ConfigId))
                                         .Select(c => c.ConfigId)
                                         .ToList();
 
@@ -868,7 +932,7 @@ namespace SaveManager
                                 {
                                     // 检查新增配置并显示匹配对话框
                                     var newConfigs = plugin.GetBackupService().GetAllGameConfigs()
-                                        .Where(c => !existingConfigIds.Contains(c.ConfigId))
+                                        .Where(c => !c.IsProfile && !existingConfigIds.Contains(c.ConfigId))
                                         .Select(c => c.ConfigId)
                                         .ToList();
 
@@ -1444,7 +1508,10 @@ namespace SaveManager
             editingSyncConfigInBackground = SyncConfigInBackground;
             editingEnableStatusTags = EnableStatusTags;
             editingSchedulesJson = Serialization.ToJson(BackupSchedules ?? new List<BackupSchedule>());
+            editingGlobalPatternsJson = Serialization.ToJson(GlobalExcludePatterns ?? new List<string>());
+            editingEnableProfiles = EnableProfiles;
             RebuildScheduleItems();
+            RebuildGlobalPatternItems();
         }
 
         public void CancelEdit()
@@ -1464,6 +1531,12 @@ namespace SaveManager
             RestoreOnGameReinstall = editingRestoreOnGameReinstall;
             SyncConfigInBackground = editingSyncConfigInBackground;
             EnableStatusTags = editingEnableStatusTags;
+            if (editingGlobalPatternsJson != null)
+            {
+                GlobalExcludePatterns = Serialization.FromJson<List<string>>(editingGlobalPatternsJson) ?? new List<string>();
+                RebuildGlobalPatternItems();
+            }
+            EnableProfiles = editingEnableProfiles;
             if (editingSchedulesJson != null)
             {
                 BackupSchedules = Serialization.FromJson<List<BackupSchedule>>(editingSchedulesJson) ?? new List<BackupSchedule>();
@@ -1482,6 +1555,8 @@ namespace SaveManager
                     return;
                 }
             }
+
+            GlobalExcludePatterns = GlobalExcludePatternItems.ToList();
 
             // 保存设置到自定义文件（不使用 Playnite SDK 的 SavePluginSettings）
             SaveSettings();

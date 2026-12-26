@@ -26,6 +26,9 @@ namespace SaveManager
         private Timer scheduleTimer;
         private int scheduleBusy;
         private int pendingDeletionsBusy;
+        private int pendingUploadsBusy;
+        private DateTime lastPendingUploadRetry = DateTime.MinValue;
+        private readonly HashSet<string> notifiedOrphans = new HashSet<string>();
 
         private bool IsFullscreen => PlayniteApi.ApplicationInfo.Mode == ApplicationMode.Fullscreen;
 
@@ -57,6 +60,7 @@ namespace SaveManager
                 backgroundTaskManager.RunTask("PendingCloudDeletions", async () =>
                 {
                     await Task.Delay(TimeSpan.FromSeconds(20)); // deixa a inicialização e a sincronização terminarem
+                    await ProcessPendingUploadsAsync();
                     await ProcessPendingCloudDeletionsAsync();
                 });
             }
@@ -231,19 +235,14 @@ namespace SaveManager
                         continue;
                     }
 
-                    var delete = AskDeleteOrphanCloudBackup(entry);
-                    if (delete)
-                    {
-                        if (await rcloneService.DeleteRemoteFileAsync(remotePath, provider))
-                        {
-                            cloudSyncManager.PendingDeletions.Remove(entry);
-                            await cloudSyncManager.UploadConfigToCloudAsync();
-                        }
-                    }
-                    else
-                    {
-                        cloudSyncManager.PendingDeletions.Remove(entry); // mantido: não pergunta de novo
-                    }
+                    // Sem janela: só uma notificação. A pergunta aparece quando o usuário clicar nela.
+                    var key = $"{entry.ConfigId}/{entry.BackupFileName}";
+                    if (!notifiedOrphans.Add(key)) continue;
+                    var captured = entry;
+                    PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_Orphan_{key}",
+                        string.Format(L("MsgOrphanCloudNotification"), entry.GameName, entry.BackupName, entry.DeletedAt.ToString("g")),
+                        NotificationType.Info,
+                        () => ResolveOrphanCloudBackup(captured, key)));
                 }
             }
             catch (Exception ex)
@@ -254,6 +253,39 @@ namespace SaveManager
             {
                 Interlocked.Exchange(ref pendingDeletionsBusy, 0);
             }
+        }
+
+        /// <summary>Executado ao clicar na notificação: pergunta se apaga ou mantém o backup órfão da nuvem.</summary>
+        private void ResolveOrphanCloudBackup(PendingCloudDeletion entry, string key)
+        {
+            var delete = AskDeleteOrphanCloudBackup(entry);
+            PlayniteApi.Notifications.Remove($"SaveManager_Orphan_{key}");
+
+            if (!delete)
+            {
+                cloudSyncManager.PendingDeletions.Remove(entry); // mantido: não pergunta de novo
+                notifiedOrphans.Remove(key);
+                return;
+            }
+
+            backgroundTaskManager.RunTask("OrphanCloudBackupDelete", async () =>
+            {
+                var provider = (CloudProvider)settings.CloudProvider;
+                var remotePath = cloudSyncManager.GetRemoteBackupPath(entry.ConfigId, entry.BackupFileName);
+                if (await rcloneService.DeleteRemoteFileAsync(remotePath, provider))
+                {
+                    cloudSyncManager.PendingDeletions.Remove(entry);
+                    await cloudSyncManager.UploadConfigToCloudAsync();
+                    PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_OrphanDone_{Guid.NewGuid()}",
+                        string.Format(L("MsgOrphanDeleted"), entry.GameName, entry.BackupName), NotificationType.Info));
+                }
+                else
+                {
+                    notifiedOrphans.Remove(key); // tenta de novo na próxima verificação
+                    PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_OrphanFail_{Guid.NewGuid()}",
+                        string.Format(L("MsgOrphanDeleteFailed"), entry.GameName, entry.BackupName), NotificationType.Error));
+                }
+            });
         }
 
         private bool AskDeleteOrphanCloudBackup(PendingCloudDeletion entry)
@@ -282,6 +314,15 @@ namespace SaveManager
             try
             {
                 var now = DateTime.Now;
+
+                // A cada 10 minutos tenta enviar os backups feitos offline.
+                if (settings.CloudSyncEnabled && cloudSyncManager != null && cloudSyncManager.PendingUploads.Count > 0
+                    && now - lastPendingUploadRetry > TimeSpan.FromMinutes(10))
+                {
+                    lastPendingUploadRetry = now;
+                    backgroundTaskManager.RunTask("PendingUploadsRetry", ProcessPendingUploadsAsync);
+                }
+
                 foreach (var schedule in (settings.BackupSchedules ?? new List<BackupSchedule>()).ToList())
                 {
                     if (!schedule.IsDue(now)) continue;
@@ -297,42 +338,144 @@ namespace SaveManager
             }
         }
 
+        /// <summary>Envia os backups que foram feitos offline (ou cujo envio falhou) quando a nuvem voltar.</summary>
+        internal async Task ProcessPendingUploadsAsync()
+        {
+            if (cloudSyncManager == null || !settings.CloudSyncEnabled) return;
+            if (cloudSyncManager.PendingUploads.Count == 0) return;
+            if (Interlocked.Exchange(ref pendingUploadsBusy, 1) == 1) return;
+
+            try
+            {
+                var provider = (CloudProvider)settings.CloudProvider;
+                if (!await rcloneService.TestConnectionAsync(provider)) return; // continua offline
+
+                var pending = cloudSyncManager.PendingUploads.GetAll();
+                var started = DateTime.Now;
+                PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_PendingUploadStart_{Guid.NewGuid()}",
+                    string.Format(L("MsgPendingUploadStart"), pending.Count, started.ToString("T")), NotificationType.Info));
+
+                int ok = 0, failed = 0, missing = 0;
+                foreach (var entry in pending)
+                {
+                    var backup = backupService.GetBackupsByConfigId(entry.ConfigId)
+                        .FirstOrDefault(b => Path.GetFileName(b.BackupFilePath) == entry.BackupFileName);
+                    if (backup == null || !File.Exists(backupService.GetFullBackupPath(backup.BackupFilePath)))
+                    {
+                        cloudSyncManager.PendingUploads.Remove(entry.ConfigId, entry.BackupFileName);
+                        missing++;
+                        continue;
+                    }
+
+                    var name = backupService.GetConfigByConfigId(entry.ConfigId)?.GameName ?? entry.GameName;
+                    if (await cloudSyncManager.UploadBackupToCloudAsync(backup, name)) ok++; else failed++;
+                }
+
+                var elapsed = DateTime.Now - started;
+                PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_PendingUploadEnd_{Guid.NewGuid()}",
+                    string.Format(L("MsgPendingUploadEnd"), DateTime.Now.ToString("T"), FormatElapsed(elapsed), ok, failed, missing),
+                    failed > 0 ? NotificationType.Error : NotificationType.Info));
+            }
+            catch (Exception ex)
+            {
+                logger.Error(ex, "Failed to upload pending backups");
+            }
+            finally
+            {
+                Interlocked.Exchange(ref pendingUploadsBusy, 0);
+            }
+        }
+
+        private static string FormatElapsed(TimeSpan elapsed) =>
+            elapsed.TotalHours >= 1
+                ? $"{(int)elapsed.TotalHours}h {elapsed.Minutes}m {elapsed.Seconds}s"
+                : $"{(int)elapsed.TotalMinutes}m {elapsed.Seconds}s";
+
+        private class BackupTarget
+        {
+            public Guid Id;
+            public string Name;
+            public bool IsProfile;
+            public Game Game;
+        }
+
+        private List<BackupTarget> ScheduleTargets(BackupSchedule schedule)
+        {
+            var targets = new List<BackupTarget>();
+            if (schedule.IncludeGames)
+            {
+                targets.AddRange(PlayniteApi.Database.Games
+                    .Where(g => HasSaveConfig(g.Id) && (schedule.GameIds.Count == 0 || schedule.GameIds.Contains(g.Id)))
+                    .Select(g => new BackupTarget { Id = g.Id, Name = g.Name, Game = g }));
+            }
+            if (settings.EnableProfiles && schedule.ProfileMode != 0)
+            {
+                targets.AddRange(backupService.GetAllProfiles()
+                    .Where(p => p.SavePaths.Count > 0 && (schedule.ProfileMode == 1 || schedule.ProfileIds.Contains(p.ConfigId)))
+                    .Select(p => new BackupTarget { Id = p.ConfigId, Name = p.GameName, IsProfile = true }));
+            }
+            return targets;
+        }
+
         private async Task RunScheduleAsync(BackupSchedule schedule)
         {
-            int ok = 0, failed = 0;
-            var games = PlayniteApi.Database.Games
-                .Where(g => HasSaveConfig(g.Id) && (schedule.GameIds.Count == 0 || schedule.GameIds.Contains(g.Id)))
-                .ToList();
+            var started = DateTime.Now;
+            var targets = ScheduleTargets(schedule);
+            int created = 0, failedBackups = 0, skipped = 0, uploadedOk = 0, uploadedFailed = 0;
+            var cloud = settings.CloudSyncEnabled && cloudSyncManager != null;
 
-            foreach (var game in games)
+            logger.Info($"Scheduled backup {schedule.TimeText} started: {targets.Count} item(s), cloud={cloud}, upload={schedule.UploadToCloud}");
+            PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_ScheduleStart_{Guid.NewGuid()}",
+                string.Format(L("MsgScheduleStartedAt"), schedule.TimeText, started.ToString("T"), targets.Count), NotificationType.Info));
+
+            foreach (var target in targets)
             {
-                if (game.IsRunning || game.IsLaunching) continue; // não copia saves de um jogo em uso
+                // Não copia saves de um jogo em uso
+                if (target.Game != null && (target.Game.IsRunning || target.Game.IsLaunching)) { skipped++; continue; }
+
                 try
                 {
-                    var config = backupService.GetGameConfig(game.Id);
+                    var config = backupService.GetGameConfig(target.Id);
                     var note = string.Format(L("ScheduleBackupNote"), schedule.TimeText);
-                    var backup = backupService.CreateBackup(game.Id, game.Name, note, true);
-                    var deleted = backupService.CleanupOldAutoBackups(game.Id, config.MaxAutoBackupOverride ?? settings.MaxAutoBackupCount);
+                    var backup = backupService.CreateBackup(target.Id, target.Name, note, true);
+                    created++;
+                    logger.Info($"Scheduled backup created for {target.Name}: {backup.Name}");
 
-                    if (settings.CloudSyncEnabled && cloudSyncManager != null)
+                    var deleted = backupService.CleanupOldAutoBackups(target.Id, config.MaxAutoBackupOverride ?? settings.MaxAutoBackupCount);
+                    if (!cloud) continue;
+
+                    foreach (var old in deleted) await cloudSyncManager.DeleteBackupFromCloudAsync(old, target.Name);
+
+                    if (schedule.UploadToCloud)
                     {
-                        foreach (var old in deleted) await cloudSyncManager.DeleteBackupFromCloudAsync(old, game.Name);
-                        if (schedule.UploadToCloud) await cloudSyncManager.UploadBackupToCloudAsync(backup, game.Name);
+                        // Se estiver offline, o envio fica registrado e é refeito quando a conexão voltar.
+                        if (await cloudSyncManager.UploadBackupToCloudAsync(backup, target.Name)) uploadedOk++; else uploadedFailed++;
+                        logger.Info($"Scheduled backup upload for {target.Name}: {(uploadedFailed == 0 ? "ok" : "ok/failed " + uploadedOk + "/" + uploadedFailed)}");
                     }
-                    ok++;
                 }
                 catch (Exception ex)
                 {
-                    failed++;
-                    logger.Error(ex, $"Scheduled backup failed for {game.Name}");
+                    failedBackups++;
+                    logger.Error(ex, $"Scheduled backup failed for {target.Name}");
                 }
             }
 
-            PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_Schedule_{Guid.NewGuid()}",
-                string.Format(L("MsgScheduleDone"), schedule.TimeText, ok, failed),
-                failed > 0 ? NotificationType.Error : NotificationType.Info));
+            var elapsed = DateTime.Now - started;
+            var text = string.Format(L("MsgScheduleEndedAt"), schedule.TimeText, DateTime.Now.ToString("T"), FormatElapsed(elapsed),
+                created, failedBackups, skipped);
+            if (cloud && schedule.UploadToCloud)
+            {
+                text += "\n" + string.Format(L("MsgScheduleUploads"), uploadedOk, uploadedFailed);
+                if (uploadedFailed > 0) text += "\n" + L("MsgUploadsWillRetry");
+            }
+            PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_ScheduleEnd_{Guid.NewGuid()}",
+                text, failedBackups > 0 || uploadedFailed > 0 ? NotificationType.Error : NotificationType.Info));
 
-            if (settings.CloudSyncEnabled) await ProcessPendingCloudDeletionsAsync();
+            if (cloud)
+            {
+                await ProcessPendingUploadsAsync();
+                await ProcessPendingCloudDeletionsAsync();
+            }
         }
 
         internal CultureInfo UiCulture()
@@ -432,6 +575,23 @@ namespace SaveManager
                 if (s.Frequency == ScheduleFrequency.Monthly)
                     entries.Add(new Entry("📅", L("DayOfMonth"), s.DayOfMonth.ToString(), L("DayOfMonthDetail"), () => PickDayOfMonth(s)));
                 entries.Add(new Entry("🎮", L("Games"), s.GameIds.Count == 0 ? L("AllGamesWithSaves") : string.Format(L("NGames"), s.GameIds.Count), L("GamesDetail"), () => PickScheduleGames(s)));
+                entries.Add(new Entry("☑", L("IncludeGames"), OnOff(s.IncludeGames), L("IncludeGamesDetail"), () =>
+                {
+                    s.IncludeGames = !s.IncludeGames;
+                    settings.SaveLocalSettings();
+                }));
+                if (settings.EnableProfiles)
+                {
+                    entries.Add(new Entry("🗂", L("Profiles"), ProfileModeName(s.ProfileMode), L("ProfilesInScheduleDetail"), () =>
+                    {
+                        s.ProfileMode = (s.ProfileMode + 1) % 3;
+                        settings.SaveLocalSettings();
+                    }));
+                    if (s.ProfileMode == 2)
+                    {
+                        entries.Add(new Entry("🗂", L("ChooseProfiles"), string.Format(L("NProfiles"), s.ProfileIds.Count), "", () => PickScheduleProfiles(s)));
+                    }
+                }
                 entries.Add(new Entry("☁️", L("UploadToCloud"), OnOff(s.UploadToCloud), L("UploadToCloudDetail"), () =>
                 {
                     s.UploadToCloud = !s.UploadToCloud;
@@ -447,6 +607,26 @@ namespace SaveManager
                 }));
                 return entries;
             }, closeOnCancel: true);
+        }
+
+        private string ProfileModeName(int mode)
+        {
+            switch (mode)
+            {
+                case 1: return L("AllProfiles");
+                case 2: return L("SelectedProfiles");
+                default: return L("NoProfiles");
+            }
+        }
+
+        private void PickScheduleProfiles(BackupSchedule s)
+        {
+            RunMenu(L("Profiles"), () => null, () => backupService.GetAllProfiles().Select(p =>
+                new Entry(s.ProfileIds.Contains(p.ConfigId) ? "☑" : "☐", p.GameName, "", "", () =>
+                {
+                    if (!s.ProfileIds.Remove(p.ConfigId)) s.ProfileIds.Add(p.ConfigId);
+                    settings.SaveLocalSettings();
+                })).ToList());
         }
 
         private string FrequencyName(ScheduleFrequency f)
@@ -637,7 +817,7 @@ namespace SaveManager
                 var config = backupService.GetGameConfig(game.Id);
                 var backups = backupService.GetBackups(game.Id);
                 var last = backups.OrderByDescending(b => b.CreatedAt).FirstOrDefault();
-                return new List<Entry>
+                var entriesList = new List<Entry>
                 {
                     new Entry("📦", L("MenuQuickBackup"), "", last == null ? L("DetailQuickBackup") : $"{L("DetailQuickBackup")}\n\n{L("LastBackup")}: {last.CreatedAt:g}", () => QuickBackup(game)),
                     new Entry("↩", L("Backups"), backups.Count.ToString(), L("DetailBackups"), () => ShowBackups(game)),
@@ -647,6 +827,9 @@ namespace SaveManager
                     new Entry("🔗", L("LinkConfig"), "", L("DetailLinkConfig"), () => ShowLinkConfig(game)),
                     new Entry("🕒", L("Schedules"), (settings.BackupSchedules?.Count ?? 0).ToString(), L("SchedulesHint"), ShowSchedules)
                 };
+                // Perfis não se associam a jogos.
+                if (config?.IsProfile == true) entriesList.RemoveAll(en => en.Icon == "🔗");
+                return entriesList;
             });
         }
 
@@ -912,14 +1095,14 @@ namespace SaveManager
         {
             RunMenu(L("GameMatching"), () =>
             {
-                var all = backupService.GetAllGameConfigs();
+                var all = backupService.GetMatchableConfigs();
                 var matched = all.Count(c => GamesOf(c).Count > 0);
                 var filter = matchingFilter == 0 ? L("FilterAll") : matchingFilter == 1 ? L("FilterMatched") : L("FilterUnmatched");
                 var text = string.Format(L("GameMatchingStatus"), all.Count - matched, matched) + $"  •  {filter}";
                 return string.IsNullOrEmpty(matchingSearch) ? text : $"{text}  •  🔍 {matchingSearch}";
             }, () =>
             {
-                var rows = backupService.GetAllGameConfigs().OrderBy(c => c.GameName).Select(c => new { c, games = GamesOf(c) });
+                var rows = backupService.GetMatchableConfigs().OrderBy(c => c.GameName).Select(c => new { c, games = GamesOf(c) });
                 if (matchingFilter == 1) rows = rows.Where(r => r.games.Count > 0);
                 if (matchingFilter == 2) rows = rows.Where(r => r.games.Count == 0);
                 if (!string.IsNullOrWhiteSpace(matchingSearch))
@@ -974,7 +1157,7 @@ namespace SaveManager
             var search = "";
             while (true)
             {
-                var inUse = backupService.GetAllGameConfigs().Where(c => c.ConfigId != config.ConfigId)
+                var inUse = backupService.GetMatchableConfigs().Where(c => c.ConfigId != config.ConfigId)
                     .SelectMany(c => c.GameIds.Select(id => new { id, c.GameName })).GroupBy(x => x.id).ToDictionary(g => g.Key, g => g.First().GameName);
 
                 var games = PlayniteApi.Database.Games
@@ -1016,7 +1199,7 @@ namespace SaveManager
             {
                 foreach (var old in GamesOf(target).Where(g => g.Id != game.Id)) UnlinkGame(old, target);
             }
-            foreach (var other in backupService.GetAllGameConfigs().Where(c => c.ConfigId != target.ConfigId && c.ContainsGameId(game.Id)))
+            foreach (var other in backupService.GetMatchableConfigs().Where(c => c.ConfigId != target.ConfigId && c.ContainsGameId(game.Id)))
             {
                 UnlinkGame(game, other);
             }
@@ -1030,7 +1213,7 @@ namespace SaveManager
             var search = "";
             while (true)
             {
-                var configs = backupService.GetAllGameConfigs()
+                var configs = backupService.GetMatchableConfigs()
                     .Where(c => string.IsNullOrWhiteSpace(search) || (c.GameName ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
                     .OrderBy(c => c.GameName).ToList();
 
@@ -1061,6 +1244,30 @@ namespace SaveManager
         }
 
         // Configurações globais ---------------------------------------------------------------
+
+        private void ShowGlobalIgnorePatterns()
+        {
+            RunMenu(L("GlobalIgnoreTitle"), () => L("GlobalIgnoreHint"), () =>
+            {
+                var entries = new List<Entry>
+                {
+                    new Entry("➕", L("AddPattern"), "", L("PatternHelp"), () =>
+                    {
+                        var input = AskText(L("PatternHelp"), L("AddPattern"), "");
+                        if (string.IsNullOrWhiteSpace(input)) return;
+                        settings.GlobalExcludePatterns.Add(input.Trim());
+                        settings.SaveLocalSettings();
+                    })
+                };
+                entries.AddRange(settings.GlobalExcludePatterns.ToList().Select(pattern => new Entry("🚫", pattern, "", L("RemoveHint"), () =>
+                {
+                    if (!Confirm($"{L("Remove")}: {pattern}?")) return;
+                    settings.GlobalExcludePatterns.Remove(pattern);
+                    settings.SaveLocalSettings();
+                })));
+                return entries;
+            });
+        }
 
         private Entry Toggle(string icon, string key, bool value, string detailKey, Action<bool> set) =>
             new Entry(icon, L(key), OnOff(value), detailKey == null ? "" : L(detailKey), () =>
@@ -1094,6 +1301,8 @@ namespace SaveManager
                 Toggle("🚀", "SyncConfigOnApplicationStart", settings.SyncConfigOnApplicationStart, null, v => settings.SyncConfigOnApplicationStart = v),
                 Toggle("⏳", "SyncConfigInBackground", settings.SyncConfigInBackground, null, v => settings.SyncConfigInBackground = v),
                 Toggle("🔄", "RestoreOnGameReinstall", settings.RestoreOnGameReinstall, null, v => settings.RestoreOnGameReinstall = v),
+                Toggle("🗂", "EnableProfiles", settings.EnableProfiles, "DetailEnableProfiles", v => settings.EnableProfiles = v),
+                new Entry("🚫", L("GlobalIgnoreTitle"), settings.GlobalExcludePatterns.Count.ToString(), L("GlobalIgnoreHint"), ShowGlobalIgnorePatterns),
                 new Entry("💾", L("BackupFolder"), "", backupService.BackupsPath, () =>
                 {
                     var path = BrowsePath(true, backupService.BackupsPath);

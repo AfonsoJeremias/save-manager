@@ -7,14 +7,14 @@
 [![GitHub download](https://img.shields.io/github/downloads/AfonsoJeremias/save-manager/total)](https://github-release-stats.ghostbyte.dev/AfonsoJeremias/save-manager)
 <br>
 
+</div>
+
 > [!NOTE]
 > **This repository is a fork** of the original **Save Manager** by [Jurangren](https://github.com/Jurangren/save-manager). All original features and credits belong to the original author.
 > - Official extension (Playnite add-on store): [https://playnite.link/addons.html#SaveManager](https://playnite.link/addons.html#SaveManager)
 > - Original repository: [Jurangren/save-manager](https://github.com/Jurangren/save-manager)
 >
 > This fork is currently at version **2.0.4** and adds the features listed in [What's added in this fork](#-whats-added-in-this-fork-204). The add-on store installs the **official** version only; to get the fork, install the `.pext` from this repository's [Releases](../../releases).
-
-</div>
 
 &emsp;&emsp;A **save manager plugin** designed for the Playnite game library. Easily backup, restore, and manage your PC game saves, and never worry about losing or corrupting your saves again!
 
@@ -67,6 +67,24 @@ Everything from the original plugin is kept; the following was added on top of i
 ### ☁️ Cloud backups deleted while offline
 - If you delete a backup while the cloud is unreachable, only the local copy is removed. The extension now **remembers it** and, when the cloud is reachable again, asks: *a backup of {game} was found in the cloud that no longer has an association or local backup — delete it or keep it?*
 
+### 🗂️ Profiles
+- Back up folders and files that do **not** belong to a game (for example emulator settings). Turn it on in the extension settings (**Enable profiles**).
+- The **Profiles** entry appears right below *Game Matching* in the Extensions menu (Desktop and Fullscreen).
+- A profile can have many folders and files, its own restore exclusions, ignore patterns and number of backups to keep. It opens in the same *Manage saves* window as a game.
+- Backups are stored in `Backups/Profiles/{ProfileName}/`, and they sync to the cloud like game backups.
+- Schedules can include **no profiles, all profiles or only chosen profiles**, and can be limited to profiles only.
+
+### 🚫 Ignore by name (all games and profiles)
+- In the extension settings, add names such as `remote`, `cache` or `*.log` once and they are skipped in every backup, instead of setting them per path. They are also kept when restoring.
+
+### 🔣 More path variables
+- Besides `{GameDir}` and `{EmulatorDir}`, paths now support `{PlayniteDir}`, `{PlayniteData}`, `%LOCALAPPDATA%`, `%APPDATA%`, `%PROGRAMDATA%`, `%PUBLIC%`, `%DOCUMENTS%`, `%SAVEDGAMES%`, `%LOCALLOW%`, `%DESKTOP%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, `%USERPROFILE%` and any other Windows environment variable. The most specific variable is chosen automatically when you pick a folder.
+
+### 📣 Notifications and offline behavior
+- Every scheduled run sends a Playnite notification when it **starts** and when it **ends**, with the time it took, how many backups were created, failed or skipped, and how many files were uploaded or failed.
+- If the cloud is unreachable, the backup is still made locally. The extension **remembers** backups that were not uploaded and uploads them as soon as the connection is back (it checks at startup, after other uploads and every 10 minutes), with notifications.
+- A cloud backup that was deleted locally while offline no longer opens a window by itself: you get a **notification**, and the delete/keep question only appears when you click it.
+
 ### 🎯 Per-game settings
 In Desktop mode these are in the **Manage Saves** window, section *Game backup options* (saved with *Save configuration*). In Fullscreen they are in the game menu.
 - **Auto backup**: use global setting / on / off, per game.
@@ -76,6 +94,9 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
 ### 🐞 Game Matching fix
 - The list of games was silently limited to 100 entries; it now shows the whole library (virtualized) and has a **Refresh game list** button.
 - The *matched / not matched* counters in the status line were swapped; fixed.
+
+### 🖥️ Desktop windows
+- Larger windows, a scrollbar in *Manage saves*, and light text on the extension's screens.
 
 ### 🏷️ Status tags (optional)
 - `[SV]-Config`: the game has save paths configured.
@@ -161,17 +182,6 @@ If you wish to **keep** certain local settings when restoring a save (e.g., reso
 - **Global Management**: Perform global import/export and open the plugin data directory in **Playnite Settings** → **Extensions** → **Save Manager**.
 
 ## 🛠️ Installation
-
-### Install the official version from the Playnite Add-on Database
-
-[![Install](https://img.shields.io/badge/⬇_INSTALL_NOW-Click_to_Install_in_Playnite-6c5ce7?style=for-the-badge&logoColor=white)](https://playnite.link/addons.html#SaveManager)
-
-> 👆 This installs the **official** version (without this fork's additions). Or follow the steps below to install it from the add-on store:
-
-1. Open Playnite → Press `F9` or go to **Add-ons** → **Browse**.
-2. Search for **"Save Manager"**.
-3. Click **Install**.
-4. Restart Playnite.
 
 ### Install this fork (manual)
 1. Download the latest `.pext` plugin file from this fork's [Releases](../../releases).

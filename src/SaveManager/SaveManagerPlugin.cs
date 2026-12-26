@@ -51,6 +51,10 @@ namespace SaveManager
 
         public SaveManagerPlugin(IPlayniteAPI api) : base(api)
         {
+            // Variáveis de caminho do Playnite ({PlayniteDir}, {PlayniteData})
+            PathHelper.PlayniteDir = PlayniteApi.Paths.ApplicationPath;
+            PathHelper.PlayniteDataDir = PlayniteApi.Paths.ConfigurationPath;
+
             // 初始化设置
             settings = new SaveManagerSettings(this);
             
@@ -63,6 +67,8 @@ namespace SaveManager
                 () => settings.RealtimeSyncEnabled,
                 () => settings.CustomBackupPath,
                 configId => settings.GameBackupPaths != null && settings.GameBackupPaths.TryGetValue(configId, out var root) ? root : null);
+
+            backupService.GlobalExcludePatterns = () => settings.GlobalExcludePatterns;
 
             // 初始化 Rclone 服务
             rcloneService = new Services.RcloneService(dataPath, logger, PlayniteApi);
@@ -291,6 +297,10 @@ namespace SaveManager
                 // No Fullscreen ficam apenas as telas navegáveis por controle.
                 yield return new MainMenuItem { Description = L("Settings"), MenuSection = menuSection, Action = _ => ShowFullscreenSettings() };
                 yield return new MainMenuItem { Description = L("GameMatching"), MenuSection = menuSection, Action = _ => ShowFullscreenMatching() };
+                if (settings.EnableProfiles)
+                {
+                    yield return new MainMenuItem { Description = L("Profiles"), MenuSection = menuSection, Action = _ => ShowFullscreenProfiles() };
+                }
                 yield return new MainMenuItem { Description = L("Schedules"), MenuSection = menuSection, Action = _ => ShowSchedules() };
                 yield break;
             }
@@ -320,6 +330,17 @@ namespace SaveManager
                 MenuSection = menuSection,
                 Action = (menuArgs) => OpenGameMatchingWindow(fullMode: true)
             };
+
+            // Perfis (logo abaixo de "Associação de jogos")
+            if (settings.EnableProfiles)
+            {
+                yield return new MainMenuItem
+                {
+                    Description = L("Profiles"),
+                    MenuSection = menuSection,
+                    Action = (menuArgs) => ShowProfilesDesktop()
+                };
+            }
 
             // 打开当前全局备份根目录
             yield return new MainMenuItem
@@ -356,8 +377,10 @@ namespace SaveManager
                     ShowMaximizeButton = false
                 });
 
-                window.Width = 900;
-                window.Height = 650;
+                window.Width = 1180;
+                window.Height = 800;
+                window.MinWidth = 900;
+                window.MinHeight = 600;
                 window.Title = ResourceProvider.GetString("LOCSaveManagerSubtitle");
                 window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
                 window.Owner = PlayniteApi.Dialogs.GetCurrentAppWindow();
@@ -1077,8 +1100,10 @@ namespace SaveManager
                     ShowCloseButton = true
                 });
 
-                window.Height = 600;
-                window.Width = 900;
+                window.Height = 760;
+                window.Width = 1100;
+                window.MinWidth = 800;
+                window.MinHeight = 520;
                 window.Title = ResourceProvider.GetString("LOCSaveManagerTitleGameMatchingNew");
                 window.Content = new Views.GameMatchingView { DataContext = viewModel };
                 window.Owner = PlayniteApi.Dialogs.GetCurrentAppWindow();
@@ -2087,7 +2112,7 @@ namespace SaveManager
                     MessageBoxImage.Information);
 
                 // 导入成功后，自动弹出游戏匹配向导（缩减版，只显示未匹配的）
-                var configs = backupService.GetAllGameConfigs();
+                var configs = backupService.GetMatchableConfigs();
                 if (configs.Count > 0)
                 {
                     var matchResult = PlayniteApi.Dialogs.ShowMessage(
@@ -2129,8 +2154,8 @@ namespace SaveManager
                     ShowMaximizeButton = false
                 });
 
-                window.Width = 750;
-                window.Height = 550;
+                window.Width = 900;
+                window.Height = 680;
                 window.Title = fullMode 
                     ? ResourceProvider.GetString("LOCSaveManagerGameMatchingTitleFull")
                     : ResourceProvider.GetString("LOCSaveManagerGameMatchingTitleSimple");
@@ -2228,7 +2253,7 @@ namespace SaveManager
                             message,
                             NotificationType.Info));
 
-                        if (isUpload) await ProcessPendingCloudDeletionsAsync();
+                        if (isUpload) { await ProcessPendingUploadsAsync(); await ProcessPendingCloudDeletionsAsync(); }
                     }
                     else
                     {

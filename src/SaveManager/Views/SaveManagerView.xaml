@@ -6,6 +6,7 @@
              xmlns:local="clr-namespace:SaveManager.Views"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="800"
+             TextElement.Foreground="{DynamicResource TextBrush}"
              Background="{DynamicResource PopupBackgroundBrush}">
     <UserControl.Resources>
         <local:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
@@ -69,8 +70,9 @@
             </TextBlock>
         </StackPanel>
         
-        <!-- 主要内容区域 -->
-        <Grid Grid.Row="1">
+        <!-- 主要内容区域（可滚动） -->
+        <ScrollViewer Grid.Row="1" x:Name="MainScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid MinHeight="{Binding ViewportHeight, ElementName=MainScroll}" Margin="0,0,6,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="16"/>
@@ -600,5 +602,6 @@
                 </Grid>
             </Border>
         </Grid>
+        </ScrollViewer>
     </Grid>
 </UserControl>

@@ -31,12 +31,19 @@ namespace SaveManager.ViewModels
         public ICommand RunNowCommand { get; }
         public ICommand ChooseGamesCommand { get; }
         public ICommand AllGamesCommand { get; }
+        public ICommand ChooseProfilesCommand { get; }
+
+        /// <summary>Perfis só aparecem quando a opção está ativada nas configurações.</summary>
+        public bool ProfilesEnabled { get; }
 
         public ScheduleItemViewModel(BackupSchedule model, CultureInfo culture, Func<BackupSchedule, string> describe,
-            Action<ScheduleItemViewModel> onRemove, Action<ScheduleItemViewModel> onRunNow, Action<ScheduleItemViewModel> onChooseGames)
+            Action<ScheduleItemViewModel> onRemove, Action<ScheduleItemViewModel> onRunNow, Action<ScheduleItemViewModel> onChooseGames,
+            Action<ScheduleItemViewModel> onChooseProfiles = null, bool profilesEnabled = false)
         {
             Model = model;
             this.describe = describe;
+            ProfilesEnabled = profilesEnabled;
+            ChooseProfilesCommand = new RelayCommand(() => onChooseProfiles?.Invoke(this));
 
             MondayLabel = DayName(culture, DayOfWeek.Monday);
             TuesdayLabel = DayName(culture, DayOfWeek.Tuesday);
@@ -106,6 +113,31 @@ namespace SaveManager.ViewModels
             get => Model.DayOfMonth;
             set { Model.DayOfMonth = value; Touch(); OnPropertyChanged(); }
         }
+
+        public bool IncludeGames
+        {
+            get => Model.IncludeGames;
+            set { Model.IncludeGames = value; OnPropertyChanged(); }
+        }
+
+        /// <summary>0 = nenhum perfil, 1 = todos os perfis, 2 = perfis escolhidos.</summary>
+        public int ProfileModeIndex
+        {
+            get => Model.ProfileMode;
+            set
+            {
+                Model.ProfileMode = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(IsProfileSelection));
+                RefreshProfiles();
+            }
+        }
+
+        public bool IsProfileSelection => ProfilesEnabled && Model.ProfileMode == 2;
+
+        public string ProfilesSummary => string.Format(ResourceProvider.GetString("LOCSaveManagerNProfiles"), Model.ProfileIds.Count);
+
+        public void RefreshProfiles() => OnPropertyChanged(nameof(ProfilesSummary));
 
         public bool UploadToCloud
         {

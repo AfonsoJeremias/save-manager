@@ -427,4 +427,35 @@
     <sys:String x:Key="LOCSaveManagerIgnorePatterns" xml:space="preserve">Arquivos e pastas a ignorar</sys:String>
     <sys:String x:Key="LOCSaveManagerIgnorePatternsHint" xml:space="preserve">Use * e ? (por exemplo *.log, cache, shadercache). Itens ignorados não entram no backup e são preservados na restauração.</sys:String>
     <sys:String x:Key="LOCSaveManagerOptionsSaveHint" xml:space="preserve">Estas opções são salvas com "Salvar configuração".</sys:String>
+    <sys:String x:Key="LOCSaveManagerAllProfiles" xml:space="preserve">Todos os perfis</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseProfiles" xml:space="preserve">Escolher perfis...</sys:String>
+    <sys:String x:Key="LOCSaveManagerDetailEnableProfiles" xml:space="preserve">Perfis fazem backup de pastas e arquivos que não pertencem a um jogo (por exemplo, configurações de emuladores). Aparecem logo abaixo de "Associação de jogos" no menu Extensões.</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableProfiles" xml:space="preserve">Ativar perfis</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreHint" xml:space="preserve">Arquivos e pastas com estes nomes são ignorados em todos os backups de todos os jogos e perfis (por exemplo remote, cache, *.log). Use * e ?. Os itens ignorados também são preservados na restauração.</sys:String>
+    <sys:String x:Key="LOCSaveManagerGlobalIgnoreTitle" xml:space="preserve">Ignorar por nome (todos os jogos e perfis)</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGames" xml:space="preserve">Incluir jogos</sys:String>
+    <sys:String x:Key="LOCSaveManagerIncludeGamesDetail" xml:space="preserve">Desative para executar este agendamento só para perfis.</sys:String>
+    <sys:String x:Key="LOCSaveManagerManageProfile" xml:space="preserve">Gerenciar</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgConfirmDeleteProfile" xml:space="preserve">Excluir o perfil "{0}" e todos os seus backups locais?</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanCloudNotification" xml:space="preserve">Foi encontrado na nuvem um backup de "{0}" ({1}) que já não tem associação nem backup local (foi excluído em {2} enquanto a nuvem estava inacessível). Clique aqui para apagá-lo da nuvem ou mantê-lo.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleteFailed" xml:space="preserve">Não foi possível apagar da nuvem o backup de "{0}" ({1}). Ele será oferecido novamente mais tarde.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgOrphanDeleted" xml:space="preserve">Backup de "{0}" ({1}) apagado da nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadEnd" xml:space="preserve">Envios pendentes concluídos às {0} (levou {1}).&#x0a;Enviados: {2} • falharam: {3} • já não existem neste PC: {4}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgPendingUploadStart" xml:space="preserve">Conexão restabelecida: enviando {0} backup(s) feito(s) offline (início às {1}).</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgProfileExists" xml:space="preserve">Já existe um perfil com este nome.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleEndedAt" xml:space="preserve">Backup agendado ({0}) concluído às {1} — levou {2}.&#x0a;Backups criados: {3} • falharam: {4} • ignorados: {5}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleStartedAt" xml:space="preserve">Backup agendado ({0}) iniciado às {1}: {2} item(ns) para backup.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgScheduleUploads" xml:space="preserve">Arquivos enviados para a nuvem: {0} • falharam: {1}</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgUploadsWillRetry" xml:space="preserve">Os envios que falharam foram guardados e serão refeitos quando a conexão voltar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerNProfiles" xml:space="preserve">{0} perfil(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfile" xml:space="preserve">Novo perfil</sys:String>
+    <sys:String x:Key="LOCSaveManagerNewProfileDetail" xml:space="preserve">Crie um perfil para fazer backup de pastas e arquivos que não pertencem a um jogo.</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoProfiles" xml:space="preserve">Nenhum perfil</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileInfo" xml:space="preserve">{0} caminho(s) • {1} backup(s)</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfileNamePrompt" xml:space="preserve">Nome do perfil:</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfiles" xml:space="preserve">Perfis</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesHint" xml:space="preserve">Faça backup de pastas e arquivos que não pertencem a um jogo. Cada perfil guarda seus backups em Backups/Profiles/{nome}.</sys:String>
+    <sys:String x:Key="LOCSaveManagerProfilesInScheduleDetail" xml:space="preserve">Escolha se este agendamento também faz backup de perfis: nenhum, todos ou só os que você escolher.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRenameProfile" xml:space="preserve">Renomear</sys:String>
+    <sys:String x:Key="LOCSaveManagerSelectedProfiles" xml:space="preserve">Somente perfis escolhidos</sys:String>
 </ResourceDictionary>

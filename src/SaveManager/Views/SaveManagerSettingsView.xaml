@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:SaveManager.Views"
              mc:Ignorable="d" 
+             TextElement.Foreground="{DynamicResource TextBrush}"
              d:DesignHeight="400" d:DesignWidth="500">
     <UserControl.Resources>
         <Style TargetType="TextBlock" BasedOn="{StaticResource BaseTextBlockStyle}" />
@@ -51,6 +52,46 @@
         <TextBlock Text="{DynamicResource LOCSaveManagerZipWarning}" 
                    Opacity="0.6" Margin="0,30,0,0" FontStyle="Italic"/>
         
+        <!-- Ignorar por nome (todos os jogos e perfis) -->
+        <Separator Margin="0,30,0,15" Background="{DynamicResource NormalBorderBrush}"/>
+
+        <TextBlock FontSize="14" FontWeight="SemiBold">
+            <Run Text="🚫 "/><Run Text="{DynamicResource LOCSaveManagerGlobalIgnoreTitle}"/>
+        </TextBlock>
+        <TextBlock Text="{DynamicResource LOCSaveManagerGlobalIgnoreHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,4,0,10"/>
+
+        <Grid Margin="0,0,0,8" MaxWidth="560" HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding NewGlobalPattern, UpdateSourceTrigger=PropertyChanged}" MinWidth="320"
+                     ToolTip="{DynamicResource LOCSaveManagerPatternHelp}"/>
+            <Button Grid.Column="1" Command="{Binding AddGlobalPatternCommand}" Padding="12,5" Margin="8,0,0,0"
+                    Content="{DynamicResource LOCSaveManagerAddPattern}"/>
+        </Grid>
+
+        <Border BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="4"
+                MaxHeight="160" MaxWidth="560" HorizontalAlignment="Left" MinWidth="420">
+            <ListBox ItemsSource="{Binding GlobalExcludePatternItems}" Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
+                            <Button Grid.Column="1" Content="✕" Padding="8,2" Margin="12,0,0,0"
+                                    Command="{Binding DataContext.RemoveGlobalPatternCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip="{DynamicResource LOCSaveManagerRemoveTooltip}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
         <!-- 计划备份 / Backup schedules -->
         <Separator Margin="0,30,0,15" Background="{DynamicResource NormalBorderBrush}"/>
 
@@ -118,6 +159,27 @@
                                         ToolTip="{DynamicResource LOCSaveManagerGamesDetail}"/>
                                 <Button Command="{Binding AllGamesCommand}" Padding="10,4" Margin="8,0,0,0"
                                         Content="{DynamicResource LOCSaveManagerAllGamesWithSaves}"/>
+                            </StackPanel>
+
+                            <CheckBox IsChecked="{Binding IncludeGames}" Margin="0,10,0,0"
+                                      Content="{DynamicResource LOCSaveManagerIncludeGames}"
+                                      ToolTip="{DynamicResource LOCSaveManagerIncludeGamesDetail}"/>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0"
+                                        Visibility="{Binding ProfilesEnabled, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <TextBlock Text="{DynamicResource LOCSaveManagerProfiles}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <ComboBox SelectedIndex="{Binding ProfileModeIndex}" MinWidth="170"
+                                          ToolTip="{DynamicResource LOCSaveManagerProfilesInScheduleDetail}">
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerNoProfiles}"/>
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerAllProfiles}"/>
+                                    <ComboBoxItem Content="{DynamicResource LOCSaveManagerSelectedProfiles}"/>
+                                </ComboBox>
+                                <StackPanel Orientation="Horizontal"
+                                            Visibility="{Binding IsProfileSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                    <TextBlock Text="{Binding ProfilesSummary}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
+                                    <Button Command="{Binding ChooseProfilesCommand}" Padding="10,4" Margin="8,0,0,0"
+                                            Content="{DynamicResource LOCSaveManagerChooseProfiles}"/>
+                                </StackPanel>
                             </StackPanel>
 
                             <CheckBox IsChecked="{Binding UploadToCloud}" Margin="0,10,0,0"
@@ -206,6 +268,11 @@
 
         <CheckBox Content="{DynamicResource LOCSaveManagerEnableStatusTags}"
                   IsChecked="{Binding EnableStatusTags}"
+                  Margin="0,0,0,5"/>
+
+        <CheckBox Content="{DynamicResource LOCSaveManagerEnableProfiles}"
+                  ToolTip="{DynamicResource LOCSaveManagerDetailEnableProfiles}"
+                  IsChecked="{Binding EnableProfiles}"
                   Margin="0,0,0,5"/>
 
         <CheckBox Content="{DynamicResource LOCSaveManagerRestoreOnGameReinstall}"

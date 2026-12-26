@@ -29,6 +29,15 @@ namespace SaveManager.Models
         /// <summary>Ids de jogos do Playnite incluídos. Vazio = todos os jogos com saves configurados.</summary>
         public List<Guid> GameIds { get; set; } = new List<Guid>();
 
+        /// <summary>Inclui os jogos no agendamento (padrão: sim).</summary>
+        public bool IncludeGames { get; set; } = true;
+
+        /// <summary>0 = nenhum perfil, 1 = todos os perfis, 2 = somente os perfis escolhidos.</summary>
+        public int ProfileMode { get; set; } = 0;
+
+        /// <summary>ConfigIds dos perfis escolhidos (quando ProfileMode = 2).</summary>
+        public List<Guid> ProfileIds { get; set; } = new List<Guid>();
+
         /// <summary>Envia o backup para a nuvem quando a sincronização estiver ativa.</summary>
         public bool UploadToCloud { get; set; } = true;
 
