@@ -43,14 +43,17 @@ namespace SaveManager.Services
         public event Action DataChanged;
 
         /// <summary>Padrões de nomes ignorados em todos os backups (jogos e perfis). Definido pelo plugin.</summary>
-        public Func<List<string>> GlobalExcludePatterns { get; set; }
+        public Func<List<GlobalIgnoreRule>> GlobalExcludeRules { get; set; }
 
         private List<string> EffectivePatterns(GameSaveConfig config)
         {
             var result = new List<string>();
             if (config?.BackupExcludePatterns != null) result.AddRange(config.BackupExcludePatterns);
-            var global = GlobalExcludePatterns?.Invoke();
-            if (global != null) result.AddRange(global);
+            var rules = GlobalExcludeRules?.Invoke();
+            if (rules != null)
+            {
+                result.AddRange(rules.Where(r => !string.IsNullOrWhiteSpace(r.Pattern) && r.AppliesTo(config)).Select(r => r.Pattern));
+            }
             return result;
         }
 
@@ -1599,6 +1602,125 @@ namespace SaveManager.Services
 
             logger.Info($"Imported backup for game {gameName}: {destPath} (CRC: {backup.CRC})");
             return backup;
+        }
+
+        /// <summary>
+        /// Procura nas pastas de backup do jogo/perfil (pasta do ConfigId e pastas antigas com o Id do jogo)
+        /// arquivos .zip que não estão na lista e os registra, lendo o backup_info.json de dentro de cada um.
+        /// Devolve quantos foram adicionados.
+        /// </summary>
+        public int RegisterUntrackedBackups(Guid configId)
+        {
+            lock (fileLock)
+            {
+                var config = GetConfigByConfigId(configId);
+                if (config == null) return 0;
+
+                var added = 0;
+                try
+                {
+                    var dirs = new List<string> { GetGameBackupDirectory(configId, config.GameName) };
+                    if (!config.IsProfile)
+                    {
+                        var roots = new[] { GetEffectiveBackupRoot(configId), GetEffectiveBackupRoot(Guid.Empty) };
+                        foreach (var root in roots)
+                        {
+                            dirs.Add(Path.Combine(root, configId.ToString()));
+                            // Versões antigas guardavam os backups numa pasta com o Id do jogo
+                            foreach (var gameId in config.GameIds) dirs.Add(Path.Combine(root, gameId.ToString()));
+                        }
+                    }
+
+                    var known = new HashSet<string>(
+                        GetBackupsByConfigId(configId).Select(b => Path.GetFullPath(GetFullBackupPath(b.BackupFilePath))),
+                        StringComparer.OrdinalIgnoreCase);
+
+                    foreach (var dir in dirs.Distinct(StringComparer.OrdinalIgnoreCase))
+                    {
+                        if (!Directory.Exists(dir)) continue;
+                        foreach (var file in Directory.GetFiles(dir, "*.zip"))
+                        {
+                            var full = Path.GetFullPath(file);
+                            if (known.Contains(full)) continue;
+
+                            var backup = TryReadBackupFromZip(config, full);
+                            if (backup == null) continue;
+
+                            lock (dataLock)
+                            {
+                                if (!gameBackups.ContainsKey(configId)) gameBackups[configId] = new List<SaveBackup>();
+                                gameBackups[configId].Add(backup);
+                            }
+                            known.Add(full);
+                            added++;
+                            logger.Info($"Found untracked backup for {config.GameName}: {full}");
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.Warn(ex, $"Failed to scan backup folders for {config.GameName}");
+                }
+
+                if (added > 0) SaveData();
+                return added;
+            }
+        }
+
+        /// <summary>Executa a busca acima para todos os jogos e perfis.</summary>
+        public int RegisterAllUntrackedBackups()
+        {
+            var total = 0;
+            foreach (var config in GetAllGameConfigs())
+            {
+                total += RegisterUntrackedBackups(config.ConfigId);
+            }
+            return total;
+        }
+
+        private SaveBackup TryReadBackupFromZip(GameSaveConfig config, string zipPath)
+        {
+            try
+            {
+                BackupInfo info = null;
+                using (var zip = ZipFile.OpenRead(zipPath))
+                {
+                    // Todo backup válido tem a definição dos caminhos dentro do zip
+                    if (zip.GetEntry("__save_paths__.json") == null) return null;
+
+                    var infoEntry = zip.GetEntry("backup_info.json");
+                    if (infoEntry != null)
+                    {
+                        using (var reader = new StreamReader(infoEntry.Open()))
+                        {
+                            info = Playnite.SDK.Data.Serialization.FromJson<BackupInfo>(reader.ReadToEnd());
+                        }
+                    }
+                }
+
+                var fileInfo = new FileInfo(zipPath);
+                var backup = new SaveBackup
+                {
+                    ConfigId = config.ConfigId,
+                    GameId = config.GameIds.FirstOrDefault(),
+                    Name = Path.GetFileNameWithoutExtension(zipPath),
+                    Description = info?.Description ?? string.Empty,
+                    BackupFilePath = GetRelativeBackupPath(zipPath),
+                    CreatedAt = info != null && info.CreatedAt != DateTime.MinValue ? info.CreatedAt : fileInfo.LastWriteTime,
+                    FileSize = fileInfo.Length,
+                    // Como manual: backups encontrados nunca são apagados pela limpeza automática
+                    IsAutoBackup = false
+                };
+                backup.CRC = !string.IsNullOrWhiteSpace(info?.CRC) ? info.CRC : ComputeCrc32(zipPath);
+                if (info?.VersionHistory != null && info.VersionHistory.Count > 0) backup.VersionHistory = new List<string>(info.VersionHistory);
+                else backup.VersionHistory.Add(backup.CRC);
+                return backup;
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, $"Could not read backup file {zipPath}");
+                return null;
+            }
         }
 
         /// <summary>

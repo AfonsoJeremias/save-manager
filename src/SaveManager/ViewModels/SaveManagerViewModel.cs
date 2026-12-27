@@ -320,7 +320,7 @@ namespace SaveManager.ViewModels
                 }
 
                 // 使用 Playnite SDK 的文件夹选择对话框
-                var selectedPath = playniteApi.Dialogs.SelectFolder();
+                var selectedPath = FileDialogHelper.SelectFolder(playniteApi, game.InstallDirectory);
                 
                 if (!string.IsNullOrEmpty(selectedPath))
                 {
@@ -344,6 +344,7 @@ namespace SaveManager.ViewModels
                     Multiselect = true, // 允许选择多个文件
                     CheckFileExists = true
                 };
+                FileDialogHelper.AddPlaces(dialog);
 
                 // 尝试设置初始目录
                 if (!string.IsNullOrEmpty(game.InstallDirectory))
@@ -533,6 +534,7 @@ namespace SaveManager.ViewModels
                 Filter = "Backup File (*.zip)|*.zip",
                 Multiselect = true
             };
+                FileDialogHelper.AddPlaces(dialog);
 
             var window = playniteApi.Dialogs.GetCurrentAppWindow();
             if (dialog.ShowDialog(window) != true) return;
@@ -652,7 +654,7 @@ namespace SaveManager.ViewModels
         {
             try
             {
-                var selectedPath = playniteApi.Dialogs.SelectFolder();
+                var selectedPath = FileDialogHelper.SelectFolder(playniteApi, game.InstallDirectory);
                 
                 if (!string.IsNullOrEmpty(selectedPath))
                 {
@@ -676,6 +678,7 @@ namespace SaveManager.ViewModels
                     Multiselect = true,
                     CheckFileExists = true
                 };
+                FileDialogHelper.AddPlaces(dialog);
 
                 // 尝试设置初始目录
                 if (!string.IsNullOrEmpty(game.InstallDirectory))
@@ -1450,7 +1453,7 @@ namespace SaveManager.ViewModels
         private void BrowseGameBackupPath()
         {
             if (_currentConfig == null || changeGameBackupPath == null) return;
-            var selectedPath = playniteApi.Dialogs.SelectFolder();
+            var selectedPath = FileDialogHelper.SelectFolder(playniteApi, game.InstallDirectory);
             if (string.IsNullOrWhiteSpace(selectedPath)) return;
 
             if (changeGameBackupPath(_currentConfig.ConfigId, selectedPath))

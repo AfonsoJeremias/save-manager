@@ -216,11 +216,17 @@ namespace SaveManager
             set => SetValue(ref enableProfiles, value);
         }
 
-        /// <summary>Nomes (com * e ?) de arquivos e pastas ignorados em todos os backups.</summary>
+        /// <summary>Regras "ignorar por nome" com o escopo onde cada uma vale.</summary>
+        public List<GlobalIgnoreRule> GlobalExcludeRules { get; set; } = new List<GlobalIgnoreRule>();
+
+        /// <summary>Formato antigo (somente nomes). Migrado para GlobalExcludeRules ao carregar.</summary>
         public List<string> GlobalExcludePatterns { get; set; } = new List<string>();
 
         [DontSerialize]
-        public ObservableCollection<string> GlobalExcludePatternItems { get; private set; } = new ObservableCollection<string>();
+        public ObservableCollection<GlobalIgnoreRuleViewModel> GlobalRuleItems { get; private set; } = new ObservableCollection<GlobalIgnoreRuleViewModel>();
+
+        [DontSerialize]
+        public List<ProfileOption> ProfileOptions { get; private set; } = new List<ProfileOption>();
 
         [DontSerialize]
         private string newGlobalPattern = string.Empty;
@@ -233,32 +239,87 @@ namespace SaveManager
         }
 
         [DontSerialize]
+        private int newGlobalScopeIndex = (int)IgnoreScope.GamesAndProfiles;
+
+        [DontSerialize]
+        public int NewGlobalScopeIndex
+        {
+            get => newGlobalScopeIndex;
+            set
+            {
+                SetValue(ref newGlobalScopeIndex, value);
+                OnPropertyChanged(nameof(NewGlobalIsOneProfile));
+            }
+        }
+
+        [DontSerialize]
+        public bool NewGlobalIsOneProfile => NewGlobalScopeIndex == (int)IgnoreScope.OneProfile;
+
+        [DontSerialize]
+        private Guid newGlobalProfileId;
+
+        [DontSerialize]
+        public Guid NewGlobalProfileId
+        {
+            get => newGlobalProfileId;
+            set => SetValue(ref newGlobalProfileId, value);
+        }
+
+        [DontSerialize]
         public ICommand AddGlobalPatternCommand { get; private set; }
 
         [DontSerialize]
-        public ICommand RemoveGlobalPatternCommand { get; private set; }
-
-        [DontSerialize]
-        private string editingGlobalPatternsJson;
+        private string editingGlobalRulesJson;
 
         [DontSerialize]
         private bool editingEnableProfiles;
 
+        /// <summary>Converte o formato antigo (lista de nomes) em regras para "jogos e perfis".</summary>
+        private void MigrateLegacyPatterns()
+        {
+            if (GlobalExcludeRules == null) GlobalExcludeRules = new List<GlobalIgnoreRule>();
+            if (GlobalExcludePatterns != null && GlobalExcludePatterns.Count > 0)
+            {
+                foreach (var pattern in GlobalExcludePatterns)
+                {
+                    GlobalExcludeRules.Add(new GlobalIgnoreRule { Pattern = pattern, Scope = IgnoreScope.GamesAndProfiles });
+                }
+                GlobalExcludePatterns = new List<string>();
+            }
+        }
+
         internal void RebuildGlobalPatternItems()
         {
-            if (GlobalExcludePatterns == null) GlobalExcludePatterns = new List<string>();
-            GlobalExcludePatternItems = new ObservableCollection<string>(GlobalExcludePatterns);
-            OnPropertyChanged(nameof(GlobalExcludePatternItems));
+            MigrateLegacyPatterns();
+            ProfileOptions = plugin.GetBackupService().GetAllProfiles()
+                .Select(p => new ProfileOption { Id = p.ConfigId, Name = p.GameName }).ToList();
+            GlobalRuleItems = new ObservableCollection<GlobalIgnoreRuleViewModel>(
+                GlobalExcludeRules.Select(r => new GlobalIgnoreRuleViewModel(r, ProfileOptions, RemoveGlobalRule)));
+            if (NewGlobalProfileId == Guid.Empty && ProfileOptions.Count > 0) NewGlobalProfileId = ProfileOptions[0].Id;
+            OnPropertyChanged(nameof(GlobalRuleItems));
+            OnPropertyChanged(nameof(ProfileOptions));
+        }
+
+        private void RemoveGlobalRule(GlobalIgnoreRuleViewModel item)
+        {
+            GlobalRuleItems.Remove(item);
         }
 
         private void AddGlobalPattern()
         {
             var text = (NewGlobalPattern ?? string.Empty).Trim();
             if (text.Length == 0) return;
-            if (!GlobalExcludePatternItems.Any(p => string.Equals(p, text, StringComparison.OrdinalIgnoreCase)))
+
+            var scope = (IgnoreScope)NewGlobalScopeIndex;
+            if (scope == IgnoreScope.OneProfile && NewGlobalProfileId == Guid.Empty) return;
+
+            var rule = new GlobalIgnoreRule
             {
-                GlobalExcludePatternItems.Add(text);
-            }
+                Pattern = text,
+                Scope = scope,
+                ProfileId = scope == IgnoreScope.OneProfile ? NewGlobalProfileId : Guid.Empty
+            };
+            GlobalRuleItems.Add(new GlobalIgnoreRuleViewModel(rule, ProfileOptions, RemoveGlobalRule));
             NewGlobalPattern = string.Empty;
         }
 
@@ -422,7 +483,6 @@ namespace SaveManager
             // 初始化命令
             AddScheduleCommand = new Playnite.SDK.RelayCommand(() => AddSchedule());
             AddGlobalPatternCommand = new Playnite.SDK.RelayCommand(() => AddGlobalPattern());
-            RemoveGlobalPatternCommand = new Playnite.SDK.RelayCommand<string>(p => GlobalExcludePatternItems.Remove(p));
             BrowseBackupPathCommand = new Playnite.SDK.RelayCommand(() => BrowseBackupPath());
             ClearBackupPathCommand = new Playnite.SDK.RelayCommand(() => CustomBackupPath = string.Empty);
             GlobalExportCommand = new Playnite.SDK.RelayCommand(() => GlobalExport());
@@ -480,7 +540,9 @@ namespace SaveManager
                         SyncConfigInBackground = savedSettings.SyncConfigInBackground;
                         BackupSchedules = savedSettings.BackupSchedules ?? new List<BackupSchedule>();
                         EnableProfiles = savedSettings.EnableProfiles;
+                        GlobalExcludeRules = savedSettings.GlobalExcludeRules ?? new List<GlobalIgnoreRule>();
                         GlobalExcludePatterns = savedSettings.GlobalExcludePatterns ?? new List<string>();
+                        MigrateLegacyPatterns();
                         EnableStatusTags = savedSettings.EnableStatusTags;
                         ShowSidebarButton = savedSettings.ShowSidebarButton;
                         // 云同步设置
@@ -519,7 +581,7 @@ namespace SaveManager
 
         private void BrowseBackupPath()
         {
-            var path = plugin?.PlayniteApi?.Dialogs?.SelectFolder();
+            var path = Services.FileDialogHelper.SelectFolder(plugin?.PlayniteApi);
             if (!string.IsNullOrEmpty(path))
             {
                 CustomBackupPath = path;
@@ -1508,7 +1570,7 @@ namespace SaveManager
             editingSyncConfigInBackground = SyncConfigInBackground;
             editingEnableStatusTags = EnableStatusTags;
             editingSchedulesJson = Serialization.ToJson(BackupSchedules ?? new List<BackupSchedule>());
-            editingGlobalPatternsJson = Serialization.ToJson(GlobalExcludePatterns ?? new List<string>());
+            editingGlobalRulesJson = Serialization.ToJson(GlobalExcludeRules ?? new List<GlobalIgnoreRule>());
             editingEnableProfiles = EnableProfiles;
             RebuildScheduleItems();
             RebuildGlobalPatternItems();
@@ -1531,9 +1593,9 @@ namespace SaveManager
             RestoreOnGameReinstall = editingRestoreOnGameReinstall;
             SyncConfigInBackground = editingSyncConfigInBackground;
             EnableStatusTags = editingEnableStatusTags;
-            if (editingGlobalPatternsJson != null)
+            if (editingGlobalRulesJson != null)
             {
-                GlobalExcludePatterns = Serialization.FromJson<List<string>>(editingGlobalPatternsJson) ?? new List<string>();
+                GlobalExcludeRules = Serialization.FromJson<List<GlobalIgnoreRule>>(editingGlobalRulesJson) ?? new List<GlobalIgnoreRule>();
                 RebuildGlobalPatternItems();
             }
             EnableProfiles = editingEnableProfiles;
@@ -1556,7 +1618,7 @@ namespace SaveManager
                 }
             }
 
-            GlobalExcludePatterns = GlobalExcludePatternItems.ToList();
+            GlobalExcludeRules = GlobalRuleItems.Select(i => i.Model).ToList();
 
             // 保存设置到自定义文件（不使用 Playnite SDK 的 SavePluginSettings）
             SaveSettings();

@@ -525,4 +525,25 @@
     <sys:String x:Key="LOCSaveManagerProfilesInScheduleDetail" xml:space="preserve">选择此计划是否同时备份配置档案：无、全部或仅所选。</sys:String>
     <sys:String x:Key="LOCSaveManagerRenameProfile" xml:space="preserve">重命名</sys:String>
     <sys:String x:Key="LOCSaveManagerSelectedProfiles" xml:space="preserve">仅所选配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseBackupPathTooltip" xml:space="preserve">选择保存本地备份的文件夹。</sys:String>
+    <sys:String x:Key="LOCSaveManagerClearBackupPathTooltip" xml:space="preserve">恢复为默认备份文件夹。</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupTooltip" xml:space="preserve">游戏关闭时自动创建备份。每个游戏可以单独覆盖此设置。</sys:String>
+    <sys:String x:Key="LOCSaveManagerShowAutoBackupNotificationTooltip" xml:space="preserve">自动备份完成后显示 Windows 通知。</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigInBackgroundTooltip" xml:space="preserve">Playnite 会立即启动，云端配置在后台同步。</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableStatusTagsTooltip" xml:space="preserve">为游戏添加 [SV]-Config 和 [SV]-Backup 标签，不会改动你自己的标签。</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleEnabledTooltip" xml:space="preserve">开启或关闭此计划。</sys:String>
+    <sys:String x:Key="LOCSaveManagerRunNowTooltip" xml:space="preserve">立即运行此计划。</sys:String>
+    <sys:String x:Key="LOCSaveManagerAllGamesTooltip" xml:space="preserve">包含所有已配置存档路径的游戏。</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseProfilesTooltip" xml:space="preserve">选择此计划要备份的配置档案。</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddScheduleTooltip" xml:space="preserve">创建新的备份计划。</sys:String>
+    <sys:String x:Key="LOCSaveManagerWeekdayTooltip" xml:space="preserve">在每周的这一天执行此计划。</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddPatternTooltip" xml:space="preserve">按所选范围将此名称加入忽略列表。</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnoreScopeTooltip" xml:space="preserve">此规则的适用范围：所有游戏、所有配置档案、游戏和配置档案，或某个指定的配置档案。</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnoreProfileTooltip" xml:space="preserve">此规则适用的配置档案。</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeAllGames" xml:space="preserve">所有游戏</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeAllProfiles" xml:space="preserve">所有配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeGamesAndProfiles" xml:space="preserve">所有游戏和配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeOneProfile" xml:space="preserve">指定的配置档案</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoProfilesYet" xml:space="preserve">还没有配置档案，请先创建一个。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupsRecovered" xml:space="preserve">在备份文件夹中发现了 {0} 个备份，已加入列表。</sys:String>
 </ResourceDictionary>

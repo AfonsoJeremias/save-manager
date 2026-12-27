@@ -525,4 +525,25 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerProfilesInScheduleDetail" xml:space="preserve">Choose whether this schedule also backs up profiles: none, all of them or only the ones you pick.</sys:String>
     <sys:String x:Key="LOCSaveManagerRenameProfile" xml:space="preserve">Rename</sys:String>
     <sys:String x:Key="LOCSaveManagerSelectedProfiles" xml:space="preserve">Only selected profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerBrowseBackupPathTooltip" xml:space="preserve">Choose the folder where local backups are stored.</sys:String>
+    <sys:String x:Key="LOCSaveManagerClearBackupPathTooltip" xml:space="preserve">Go back to the default backup folder.</sys:String>
+    <sys:String x:Key="LOCSaveManagerAutoBackupTooltip" xml:space="preserve">Creates a backup automatically when a game closes. Each game can override this.</sys:String>
+    <sys:String x:Key="LOCSaveManagerShowAutoBackupNotificationTooltip" xml:space="preserve">Shows a Windows notification when an automatic backup finishes.</sys:String>
+    <sys:String x:Key="LOCSaveManagerSyncConfigInBackgroundTooltip" xml:space="preserve">Playnite opens right away and the cloud config sync runs in the background.</sys:String>
+    <sys:String x:Key="LOCSaveManagerEnableStatusTagsTooltip" xml:space="preserve">Adds the tags [SV]-Config and [SV]-Backup to games. Your own tags are never touched.</sys:String>
+    <sys:String x:Key="LOCSaveManagerScheduleEnabledTooltip" xml:space="preserve">Turn this schedule on or off.</sys:String>
+    <sys:String x:Key="LOCSaveManagerRunNowTooltip" xml:space="preserve">Run this schedule right now.</sys:String>
+    <sys:String x:Key="LOCSaveManagerAllGamesTooltip" xml:space="preserve">Include every game that has save paths configured.</sys:String>
+    <sys:String x:Key="LOCSaveManagerChooseProfilesTooltip" xml:space="preserve">Choose which profiles this schedule backs up.</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddScheduleTooltip" xml:space="preserve">Create a new backup schedule.</sys:String>
+    <sys:String x:Key="LOCSaveManagerWeekdayTooltip" xml:space="preserve">Run the schedule on this day of the week.</sys:String>
+    <sys:String x:Key="LOCSaveManagerAddPatternTooltip" xml:space="preserve">Add this name to the ignore list with the chosen scope.</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnoreScopeTooltip" xml:space="preserve">Where this rule applies: all games, all profiles, games and profiles, or one specific profile.</sys:String>
+    <sys:String x:Key="LOCSaveManagerIgnoreProfileTooltip" xml:space="preserve">The profile this rule applies to.</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeAllGames" xml:space="preserve">All games</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeAllProfiles" xml:space="preserve">All profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeGamesAndProfiles" xml:space="preserve">All games and profiles</sys:String>
+    <sys:String x:Key="LOCSaveManagerScopeOneProfile" xml:space="preserve">One specific profile</sys:String>
+    <sys:String x:Key="LOCSaveManagerNoProfilesYet" xml:space="preserve">There are no profiles yet. Create one first.</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgBackupsRecovered" xml:space="preserve">{0} backup(s) found in the backup folders were added to the list.</sys:String>
 </ResourceDictionary>

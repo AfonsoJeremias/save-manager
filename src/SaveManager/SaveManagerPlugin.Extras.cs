@@ -837,6 +837,8 @@ namespace SaveManager
 
         private void ShowBackups(Game game)
         {
+            var cfg = backupService.GetGameConfig(game.Id);
+            if (cfg != null) backupService.RegisterUntrackedBackups(cfg.ConfigId);
             RunMenu(L("Backups"), () => game.Name, () =>
             {
                 var list = backupService.GetBackups(game.Id).OrderByDescending(b => b.CreatedAt).ToList();
@@ -955,7 +957,7 @@ namespace SaveManager
             // Desktop: diálogos normais do Windows.
             if (!IsFullscreen)
             {
-                return folder ? PlayniteApi.Dialogs.SelectFolder() : PlayniteApi.Dialogs.SelectFile("All files|*.*");
+                return folder ? FileDialogHelper.SelectFolder(PlayniteApi) : FileDialogHelper.SelectFile(PlayniteApi);
             }
 
             var current = !string.IsNullOrEmpty(start) && Directory.Exists(start) ? Path.GetFullPath(start) : null;
@@ -965,6 +967,12 @@ namespace SaveManager
                 var values = new List<string> { null };
                 if (current == null)
                 {
+                    // Atalhos fixos para chegar mais rápido a locais distantes
+                    foreach (var place in FileDialogHelper.QuickAccess())
+                    {
+                        models.Add(new MenuItemModel { Icon = "⭐", Text = place.Key, Detail = place.Value });
+                        values.Add(place.Value);
+                    }
                     foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady))
                     {
                         models.Add(new MenuItemModel { Icon = "💽", Text = drive.Name, Value = $"{drive.AvailableFreeSpace / 1073741824} GB" });
@@ -1245,6 +1253,38 @@ namespace SaveManager
 
         // Configurações globais ---------------------------------------------------------------
 
+        private string ScopeName(GlobalIgnoreRule rule)
+        {
+            switch (rule.Scope)
+            {
+                case IgnoreScope.AllGames: return L("ScopeAllGames");
+                case IgnoreScope.AllProfiles: return L("ScopeAllProfiles");
+                case IgnoreScope.OneProfile:
+                    return $"{L("ScopeOneProfile")}: {backupService.GetConfigByConfigId(rule.ProfileId)?.GameName ?? "—"}";
+                default: return L("ScopeGamesAndProfiles");
+            }
+        }
+
+        private List<string> ScopeLabels() => new List<string>
+        {
+            L("ScopeAllGames"), L("ScopeAllProfiles"), L("ScopeGamesAndProfiles"), L("ScopeOneProfile")
+        };
+
+        /// <summary>Escolhe um perfil para a regra. Devolve false se não houver perfis ou se for cancelado.</summary>
+        private bool PickProfileFor(GlobalIgnoreRule rule)
+        {
+            var profiles = backupService.GetAllProfiles();
+            if (profiles.Count == 0)
+            {
+                PlayniteApi.Dialogs.ShowMessage(L("NoProfilesYet"));
+                return false;
+            }
+            var index = Pick(L("Profiles"), profiles.Select(p => p.GameName).ToList(), Math.Max(0, profiles.FindIndex(p => p.ConfigId == rule.ProfileId)));
+            if (index < 0) return false;
+            rule.ProfileId = profiles[index].ConfigId;
+            return true;
+        }
+
         private void ShowGlobalIgnorePatterns()
         {
             RunMenu(L("GlobalIgnoreTitle"), () => L("GlobalIgnoreHint"), () =>
@@ -1255,18 +1295,54 @@ namespace SaveManager
                     {
                         var input = AskText(L("PatternHelp"), L("AddPattern"), "");
                         if (string.IsNullOrWhiteSpace(input)) return;
-                        settings.GlobalExcludePatterns.Add(input.Trim());
+
+                        // Onde a regra vale: jogos, perfis, ambos ou um perfil específico
+                        var scope = Pick(L("IgnoreScopeTooltip"), ScopeLabels(), 2);
+                        if (scope < 0) return;
+                        var rule = new GlobalIgnoreRule { Pattern = input.Trim(), Scope = (IgnoreScope)scope };
+                        if (rule.Scope == IgnoreScope.OneProfile && !PickProfileFor(rule)) return;
+
+                        settings.GlobalExcludeRules.Add(rule);
                         settings.SaveLocalSettings();
                     })
                 };
-                entries.AddRange(settings.GlobalExcludePatterns.ToList().Select(pattern => new Entry("🚫", pattern, "", L("RemoveHint"), () =>
-                {
-                    if (!Confirm($"{L("Remove")}: {pattern}?")) return;
-                    settings.GlobalExcludePatterns.Remove(pattern);
-                    settings.SaveLocalSettings();
-                })));
+                entries.AddRange(settings.GlobalExcludeRules.ToList().Select(rule =>
+                    new Entry("🚫", rule.Pattern, "", ScopeName(rule), () => ShowGlobalRuleEditor(rule))));
                 return entries;
             });
+        }
+
+        private void ShowGlobalRuleEditor(GlobalIgnoreRule rule)
+        {
+            RunMenu(rule.Pattern, () => ScopeName(rule), () =>
+            {
+                var entries = new List<Entry>
+                {
+                    new Entry("🎯", L("IgnoreScopeTooltip"), ScopeLabels()[(int)rule.Scope], "", () =>
+                    {
+                        var scope = Pick(L("IgnoreScopeTooltip"), ScopeLabels(), (int)rule.Scope);
+                        if (scope < 0) return;
+                        rule.Scope = (IgnoreScope)scope;
+                        if (rule.Scope == IgnoreScope.OneProfile && !PickProfileFor(rule)) rule.Scope = IgnoreScope.GamesAndProfiles;
+                        settings.SaveLocalSettings();
+                    })
+                };
+                if (rule.Scope == IgnoreScope.OneProfile)
+                {
+                    entries.Add(new Entry("🗂", L("Profiles"), backupService.GetConfigByConfigId(rule.ProfileId)?.GameName ?? "—", "", () =>
+                    {
+                        if (PickProfileFor(rule)) settings.SaveLocalSettings();
+                    }));
+                }
+                entries.Add(new Entry("🗑", L("Delete"), "", "", () =>
+                {
+                    if (!Confirm($"{L("Remove")}: {rule.Pattern}?")) return;
+                    settings.GlobalExcludeRules.Remove(rule);
+                    settings.SaveLocalSettings();
+                    throw new OperationCanceledException();
+                }));
+                return entries;
+            }, closeOnCancel: true);
         }
 
         private Entry Toggle(string icon, string key, bool value, string detailKey, Action<bool> set) =>
@@ -1302,7 +1378,7 @@ namespace SaveManager
                 Toggle("⏳", "SyncConfigInBackground", settings.SyncConfigInBackground, null, v => settings.SyncConfigInBackground = v),
                 Toggle("🔄", "RestoreOnGameReinstall", settings.RestoreOnGameReinstall, null, v => settings.RestoreOnGameReinstall = v),
                 Toggle("🗂", "EnableProfiles", settings.EnableProfiles, "DetailEnableProfiles", v => settings.EnableProfiles = v),
-                new Entry("🚫", L("GlobalIgnoreTitle"), settings.GlobalExcludePatterns.Count.ToString(), L("GlobalIgnoreHint"), ShowGlobalIgnorePatterns),
+                new Entry("🚫", L("GlobalIgnoreTitle"), settings.GlobalExcludeRules.Count.ToString(), L("GlobalIgnoreHint"), ShowGlobalIgnorePatterns),
                 new Entry("💾", L("BackupFolder"), "", backupService.BackupsPath, () =>
                 {
                     var path = BrowsePath(true, backupService.BackupsPath);

@@ -68,7 +68,7 @@ namespace SaveManager
                 () => settings.CustomBackupPath,
                 configId => settings.GameBackupPaths != null && settings.GameBackupPaths.TryGetValue(configId, out var root) ? root : null);
 
-            backupService.GlobalExcludePatterns = () => settings.GlobalExcludePatterns;
+            backupService.GlobalExcludeRules = () => settings.GlobalExcludeRules;
 
             // 初始化 Rclone 服务
             rcloneService = new Services.RcloneService(dataPath, logger, PlayniteApi);
@@ -363,6 +363,10 @@ namespace SaveManager
         /// </summary>
         private void OpenSaveManager(Game game)
         {
+            // Inclui na lista os backups que estão nas pastas mas não estavam registrados
+            var existingConfig = backupService.GetGameConfig(game.Id);
+            if (existingConfig != null) backupService.RegisterUntrackedBackups(existingConfig.ConfigId);
+
             if (IsFullscreen)
             {
                 ShowFullscreenGameMenu(game);
@@ -949,6 +953,18 @@ namespace SaveManager
             InitializeInstallStateBaseline();
             QueueTagSync();
             StartBackgroundFeatures();
+
+            // Backups que estão nas pastas mas não estavam na lista (ex.: de versões antigas)
+            backgroundTaskManager.RunTask("ScanBackupFolders", () =>
+            {
+                var found = backupService.RegisterAllUntrackedBackups();
+                if (found > 0)
+                {
+                    PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_Recovered_{Guid.NewGuid()}",
+                        string.Format(L("MsgBackupsRecovered"), found), NotificationType.Info));
+                }
+                return Task.CompletedTask;
+            });
         }
 
         /// <summary>

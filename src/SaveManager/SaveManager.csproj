@@ -68,6 +68,9 @@
     <Compile Include="Services\BackgroundTaskManager.cs" />
     <Compile Include="Models\CloudProvider.cs" />
     <Compile Include="Models\BackupSchedule.cs" />
+    <Compile Include="Models\GlobalIgnoreRule.cs" />
+    <Compile Include="ViewModels\GlobalIgnoreRuleViewModel.cs" />
+    <Compile Include="Services\FileDialogHelper.cs" />
     <Compile Include="Services\PendingCloudDeletionStore.cs" />
     <Compile Include="Views\SaveManagerView.xaml.cs">
       <DependentUpon>SaveManagerView.xaml</DependentUpon>

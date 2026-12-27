@@ -181,60 +181,88 @@ namespace SaveManager.Fullscreen
         }
 
         // UI ----------------------------------------------------------------------------------
-        private readonly ListBox list;
-        private readonly IList<MenuItemModel> items;
-        private readonly MenuPrompts prompts;
-        private readonly TextBlock detailIcon, detailTitle, detailText, counter;
+        // A janela e o controle são criados uma única vez e reaproveitados: ao navegar entre menus
+        // só o conteúdo muda (a janela apenas fica oculta enquanto uma ação roda), o que elimina
+        // o "pisca" de fechar e recriar a janela a cada menu.
+        private static FullscreenMenu instance;
+        private static Window hostWindow;
+
+        private ListBox list;
+        private TextBlock titleText, subtitleText, detailIcon, detailTitle, detailText, counter;
+        private Border detailCard;
+        private ColumnDefinition detailColumn;
+        private StackPanel promptPanel;
+        private IList<MenuItemModel> items = new List<MenuItemModel>();
+        private MenuPrompts prompts = new MenuPrompts();
         private Window window;
         private MenuResult result = new MenuResult();
         private bool finished;
+        private DispatcherFrame frame;
 
-        private FullscreenMenu(string title, string subtitle, IList<MenuItemModel> items, int selected, MenuPrompts prompts)
+        private FullscreenMenu()
         {
-            this.items = items;
-            this.prompts = prompts;
             var root = (Grid)XamlReader.Parse(Layout);
             Content = root;
-            ((TextBlock)root.FindName("Title")).Text = title;
-            var sub = (TextBlock)root.FindName("Subtitle");
-            sub.Text = subtitle ?? "";
-            sub.Visibility = string.IsNullOrEmpty(subtitle) ? Visibility.Collapsed : Visibility.Visible;
-
+            titleText = (TextBlock)root.FindName("Title");
+            subtitleText = (TextBlock)root.FindName("Subtitle");
             detailIcon = (TextBlock)root.FindName("DetailIcon");
             detailTitle = (TextBlock)root.FindName("DetailTitle");
             detailText = (TextBlock)root.FindName("DetailText");
             counter = (TextBlock)root.FindName("Counter");
-
-            // Sem nenhum detalhe: a lista ocupa a largura toda, centralizada.
-            var hasDetails = items.Any(i => !string.IsNullOrEmpty(i.Detail));
-            if (!hasDetails)
-            {
-                ((Border)root.FindName("DetailCard")).Visibility = Visibility.Collapsed;
-                ((ColumnDefinition)root.FindName("DetailColumn")).Width = new GridLength(0);
-            }
-
-            BuildPrompts((StackPanel)root.FindName("Prompts"), items.Count > 8);
+            detailCard = (Border)root.FindName("DetailCard");
+            detailColumn = (ColumnDefinition)root.FindName("DetailColumn");
+            promptPanel = (StackPanel)root.FindName("Prompts");
 
             list = (ListBox)root.FindName("Items");
-            list.ItemsSource = items;
-            list.SelectedIndex = selected >= 0 && selected < items.Count ? selected : 0;
             list.SelectionChanged += (s, e) => UpdateDetails();
             list.PreviewKeyDown += OnKey;
             list.PreviewMouseLeftButtonUp += (s, e) =>
             {
                 if (ItemsControl.ContainerFromElement(list, (DependencyObject)e.OriginalSource) != null) Accept(MenuButton.A);
             };
+        }
 
-            Loaded += (s, e) =>
+        private void Configure(string title, string subtitle, IList<MenuItemModel> newItems, int selected, MenuPrompts newPrompts)
+        {
+            items = newItems;
+            prompts = newPrompts;
+            finished = false;
+            result = new MenuResult();
+
+            titleText.Text = title ?? "";
+            subtitleText.Text = subtitle ?? "";
+            subtitleText.Visibility = string.IsNullOrEmpty(subtitle) ? Visibility.Collapsed : Visibility.Visible;
+
+            // Sem nenhum detalhe: a lista ocupa a largura toda.
+            var hasDetails = items.Any(i => !string.IsNullOrEmpty(i.Detail));
+            detailCard.Visibility = hasDetails ? Visibility.Visible : Visibility.Collapsed;
+            detailColumn.Width = hasDetails ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
+
+            promptPanel.Children.Clear();
+            BuildPrompts(promptPanel, items.Count > 8);
+
+            list.ItemsSource = items;
+            list.SelectedIndex = selected >= 0 && selected < items.Count ? selected : 0;
+            UpdateDetails();
+        }
+
+        private void OnVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if ((bool)e.NewValue)
             {
-                FocusSelected();
-                UpdateDetails();
                 lastButtons = ReadButtons(); // botões já pressionados ao abrir só valem depois de soltos
-                pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
-                pollTimer.Tick += (a, b) => Poll();
+                if (pollTimer == null)
+                {
+                    pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
+                    pollTimer.Tick += (a, b) => Poll();
+                }
                 pollTimer.Start();
-            };
-            Unloaded += (s, e) => pollTimer?.Stop();
+                Dispatcher.BeginInvoke(new Action(FocusSelected), DispatcherPriority.Loaded);
+            }
+            else
+            {
+                pollTimer?.Stop();
+            }
         }
 
         private void BuildPrompts(StackPanel panel, bool showPaging)
@@ -291,7 +319,7 @@ namespace SaveManager.Fullscreen
         private void FocusSelected()
         {
             list.UpdateLayout();
-            list.ScrollIntoView(list.SelectedItem);
+            if (list.SelectedItem != null) list.ScrollIntoView(list.SelectedItem);
             var item = list.ItemContainerGenerator.ContainerFromIndex(list.SelectedIndex) as ListBoxItem;
             if (item != null) item.Focus(); else list.Focus();
         }
@@ -324,20 +352,24 @@ namespace SaveManager.Fullscreen
             if (button == MenuButton.A && !items[list.SelectedIndex].IsEnabled) return;
             finished = true;
             result = new MenuResult { Index = list.SelectedIndex, Button = button };
-            window.Close();
+            EndModal();
+        }
+
+        private void EndModal()
+        {
+            window.Hide();
+            if (frame != null) frame.Continue = false;
         }
 
         private void Close()
         {
             if (finished) return;
             finished = true;
-            window.Close();
+            EndModal();
         }
 
-        /// <summary>Mostra o menu e devolve a escolha (Index = -1 se o usuário voltar).</summary>
-        public static MenuResult Show(IPlayniteAPI api, string title, string subtitle, IList<MenuItemModel> items, int selected, MenuPrompts prompts)
+        private static void CreateHost(IPlayniteAPI api)
         {
-            var view = new FullscreenMenu(title, subtitle, items, selected, prompts ?? new MenuPrompts());
             var owner = api.Dialogs.GetCurrentAppWindow();
             var window = api.Dialogs.CreateWindow(new WindowCreationOptions
             {
@@ -345,6 +377,7 @@ namespace SaveManager.Fullscreen
                 ShowMaximizeButton = false,
                 ShowCloseButton = false
             });
+            var view = new FullscreenMenu();
             window.Title = "Save Manager";
             window.Content = view;
             window.Owner = owner;
@@ -355,7 +388,32 @@ namespace SaveManager.Fullscreen
             window.Width = owner?.ActualWidth ?? SystemParameters.PrimaryScreenWidth;
             window.Height = owner?.ActualHeight ?? SystemParameters.PrimaryScreenHeight;
             view.window = window;
-            window.ShowDialog();
+            window.IsVisibleChanged += view.OnVisibleChanged;
+            window.Closed += (s, e) =>
+            {
+                // Se o Playnite fechar a janela, a próxima chamada cria outra.
+                if (ReferenceEquals(hostWindow, window)) { hostWindow = null; instance = null; }
+                view.pollTimer?.Stop();
+                view.finished = true;
+                if (view.frame != null) view.frame.Continue = false; // nunca deixa a chamada presa
+            };
+            hostWindow = window;
+            instance = view;
+        }
+
+        /// <summary>Mostra o menu e devolve a escolha (Index = -1 se o usuário voltar).</summary>
+        public static MenuResult Show(IPlayniteAPI api, string title, string subtitle, IList<MenuItemModel> items, int selected, MenuPrompts prompts)
+        {
+            if (instance == null || hostWindow == null) CreateHost(api);
+            var view = instance;
+            var window = hostWindow;
+            view.Configure(title, subtitle, items, selected, prompts ?? new MenuPrompts());
+
+            // Laço de mensagens próprio: a janela só é ocultada (não fechada) entre um menu e outro.
+            view.frame = new DispatcherFrame();
+            window.Show();
+            window.Activate();
+            Dispatcher.PushFrame(view.frame);
             return view.result;
         }
     }

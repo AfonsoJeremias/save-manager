@@ -40,7 +40,8 @@ Everything from the original plugin is kept; the following was added on top of i
 - Quick backup, restore, delete backup, save locations, per-game options, game matching and global settings, all inside the Fullscreen UI.
 - Two-pane layout: list on the left, **details panel** on the right, and on-screen **button prompts** at the bottom.
 - Controller buttons work (read directly through XInput, so Xbox-compatible pads and Steam Input work): **A** select, **B** back, **X** / **Y** context actions (for example delete or search; the prompt shows what each does) and **LB / RB** jump through long lists. D-pad and sticks navigate.
-- Built-in **file and folder browser**, so the Windows file dialogs are not needed.
+- Built-in **file and folder browser**, so the Windows file dialogs are not needed, with **quick-access shortcuts** (Desktop, Downloads, Documents, Pictures, Music, Videos, AppData\Local, AppData\LocalLow and AppData\Roaming).
+- Moving between menus no longer flickers: one window is reused and only its content changes.
 - **Backups**: restore, delete (X), more actions (Y): force restore, edit note, re-upload to cloud.
 - **Save locations** and **Restore exclusions** can be edited in Fullscreen, as well as per-game options and per-game backup folder.
 - **Game matching** lists the save configurations with the game each one is linked to (filter: matched / not matched / all, search with Playnite's virtual keyboard). The full game list only appears when you choose *Change association*.
@@ -75,8 +76,9 @@ Everything from the original plugin is kept; the following was added on top of i
 - Backups are stored in `Backups/Profiles/{ProfileName}/`, and they sync to the cloud like game backups.
 - Schedules can include **no profiles, all profiles or only chosen profiles**, and can be limited to profiles only.
 
-### 🚫 Ignore by name (all games and profiles)
+### 🚫 Ignore by name
 - In the extension settings, add names such as `remote`, `cache` or `*.log` once and they are skipped in every backup, instead of setting them per path. They are also kept when restoring.
+- Each rule has a **scope**: all games, all profiles, all games and profiles, or one specific profile (in Desktop and Fullscreen). Rules created before this option keep applying to games and profiles.
 
 ### 🔣 More path variables
 - Besides `{GameDir}` and `{EmulatorDir}`, paths now support `{PlayniteDir}`, `{PlayniteData}`, `%LOCALAPPDATA%`, `%APPDATA%`, `%PROGRAMDATA%`, `%PUBLIC%`, `%DOCUMENTS%`, `%SAVEDGAMES%`, `%LOCALLOW%`, `%DESKTOP%`, `%PROGRAMFILES%`, `%PROGRAMFILES(X86)%`, `%USERPROFILE%` and any other Windows environment variable. The most specific variable is chosen automatically when you pick a folder.
@@ -98,6 +100,11 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
 
 ### 🖥️ Desktop windows
 - Larger windows, a scrollbar in *Manage saves*, and light text on the extension's screens.
+- **Fixed shortcuts in the file and folder dialogs** (Desktop, Downloads, Documents, Pictures, Music, Videos, AppData\Local, AppData\LocalLow, AppData\Roaming) to reach distant locations faster. They are used wherever you pick save paths, restore exclusions and backup folders.
+- Every option in the extension settings now has a **tooltip**.
+
+### 🔎 Backups found in the folders
+- Backup `.zip` files that exist in a game's backup folder (the ConfigId folder or an old folder named with the game id) but were missing from the list are now **found and listed**, reading the settings stored inside each zip. This runs when Playnite starts and when you open a game's saves. They are treated as manual backups, so automatic cleanup never deletes them.
 
 ### 🏷️ Status tags (optional)
 - `[SV]-Config`: the game has save paths configured.
@@ -135,6 +142,11 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
 
 ![Backup Schedule Fullscreen](doc/img/Backup_Schedules_Fullscreen.png)
 
+### Profiles
+![Profiles Desktop](doc/img/Profiles_Desktop.png)
+
+![Profiles Fullscreen](doc/img/Profiles_Fullscreen.png)
+
 ### Settings
 ![Settings Desktop](doc/img/Settings_Desktop.png)
 
@@ -150,6 +162,7 @@ In Desktop mode these are in the **Manage Saves** window, section *Game backup o
    - `%USERPROFILE%`: User profile folder, covering `Documents`, `AppData`, etc.
    - `{GameDir}`: The installation directory of the game.
    - `{EmulatorDir}`: The installation directory of the emulator used by the game.
+   - More variables are listed in [More path variables](#-more-path-variables). The file dialogs have fixed shortcuts to Desktop, Downloads, Documents, Pictures, Music, Videos and the AppData folders.
 
 ### 2. Create Backup
 
@@ -181,10 +194,6 @@ If you wish to **keep** certain local settings when restoring a save (e.g., reso
 - **Global Management**: Perform global import/export and open the plugin data directory in **Playnite Settings** → **Extensions** → **Save Manager**.
 
 ## 🛠️ Installation
-<<<<<<< HEAD
-
-=======
->>>>>>> 5bce0fbfcce63c3151536883a0a0a2fbe5cece39
 ### Install this fork (manual)
 1. Download the latest `.pext` plugin file from this fork's [Releases](../../releases).
 2. Drag and drop it into the Playnite window or go to **Add-ons** -> **Install from file**.
@@ -210,6 +219,8 @@ Go to **Playnite Settings** → **Extensions** → **Save Manager**:
 - **Game Matching**: When importing from cloud backup, configure which local games the cloud game saves rely on.
 - **Run startup sync in the background** *(fork)*: Playnite starts without waiting for the cloud config sync.
 - **Add status tags** *(fork)*: adds `[SV]-Config` and `[SV]-Backup` tags to games.
+- **Enable profiles** *(fork)*: shows the Profiles entry below Game Matching.
+- **Ignore by name** *(fork)*: names of files/folders skipped in backups, with the scope where each rule applies.
 - **Sync Config Before Game Start**: Will pull the SaveManager configuration from the cloud before the game starts, and check if there are newer backups in the cloud.
   - **Note**: Enabling this feature will increase game startup time. Restoring backups requires waiting for background uploads to complete, otherwise, it may unconditionally pull the latest save from the cloud or cause save conflicts.
 - **Version Tracking**: When enabled, records the CRC32 checksum of each save as version information, providing a basis for automatically resolving save conflicts in the future.

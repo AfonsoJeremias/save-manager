@@ -25,16 +25,16 @@
             </Grid.ColumnDefinitions>
             <TextBox Grid.Column="0" Text="{Binding CustomBackupPath}" IsReadOnly="True"
                      ToolTip="{DynamicResource LOCSaveManagerCustomBackupPathTooltip}"/>
-            <Button Grid.Column="1" Command="{Binding BrowseBackupPathCommand}" Margin="8,0,0,0" Padding="10,5">
+            <Button Grid.Column="1" Command="{Binding BrowseBackupPathCommand}" ToolTip="{DynamicResource LOCSaveManagerBrowseBackupPathTooltip}" Margin="8,0,0,0" Padding="10,5">
                 <TextBlock Text="{DynamicResource LOCSaveManagerBrowse}"/>
             </Button>
-            <Button Grid.Column="2" Command="{Binding ClearBackupPathCommand}" Margin="8,0,0,0" Padding="10,5">
+            <Button Grid.Column="2" Command="{Binding ClearBackupPathCommand}" ToolTip="{DynamicResource LOCSaveManagerClearBackupPathTooltip}" Margin="8,0,0,0" Padding="10,5">
                 <TextBlock Text="{DynamicResource LOCSaveManagerUseDefaultBackupPath}"/>
             </Button>
         </Grid>
         
         <CheckBox Content="{DynamicResource LOCSaveManagerAutoBackup}"
-                  IsChecked="{Binding AutoBackupOnGameExit}" 
+                  IsChecked="{Binding AutoBackupOnGameExit}" ToolTip="{DynamicResource LOCSaveManagerAutoBackupTooltip}" 
                   Margin="0,10,0,0"/>
         
         
@@ -46,13 +46,13 @@
         </StackPanel>
 
         <CheckBox Content="{DynamicResource LOCSaveManagerSettingShowAutoBackupNotification}" 
-                  IsChecked="{Binding ShowAutoBackupNotification}" 
+                  IsChecked="{Binding ShowAutoBackupNotification}" ToolTip="{DynamicResource LOCSaveManagerShowAutoBackupNotificationTooltip}" 
                   Margin="0,10,0,0"/>
         
         <TextBlock Text="{DynamicResource LOCSaveManagerZipWarning}" 
                    Opacity="0.6" Margin="0,30,0,0" FontStyle="Italic"/>
         
-        <!-- Ignorar por nome (todos os jogos e perfis) -->
+        <!-- Ignorar por nome (com escopo) -->
         <Separator Margin="0,30,0,15" Background="{DynamicResource NormalBorderBrush}"/>
 
         <TextBlock FontSize="14" FontWeight="SemiBold">
@@ -60,33 +60,47 @@
         </TextBlock>
         <TextBlock Text="{DynamicResource LOCSaveManagerGlobalIgnoreHint}" Opacity="0.6" TextWrapping="Wrap" Margin="0,4,0,10"/>
 
-        <Grid Margin="0,0,0,8" MaxWidth="560" HorizontalAlignment="Left">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBox Text="{Binding NewGlobalPattern, UpdateSourceTrigger=PropertyChanged}" MinWidth="320"
+        <WrapPanel Margin="0,0,0,8">
+            <TextBox Text="{Binding NewGlobalPattern, UpdateSourceTrigger=PropertyChanged}" MinWidth="220" Margin="0,0,8,0"
                      ToolTip="{DynamicResource LOCSaveManagerPatternHelp}"/>
-            <Button Grid.Column="1" Command="{Binding AddGlobalPatternCommand}" Padding="12,5" Margin="8,0,0,0"
-                    Content="{DynamicResource LOCSaveManagerAddPattern}"/>
-        </Grid>
+            <ComboBox SelectedIndex="{Binding NewGlobalScopeIndex}" MinWidth="200" Margin="0,0,8,0"
+                      ToolTip="{DynamicResource LOCSaveManagerIgnoreScopeTooltip}">
+                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeAllGames}"/>
+                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeAllProfiles}"/>
+                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeGamesAndProfiles}"/>
+                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeOneProfile}"/>
+            </ComboBox>
+            <ComboBox ItemsSource="{Binding ProfileOptions}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                      SelectedValue="{Binding NewGlobalProfileId}" MinWidth="160" Margin="0,0,8,0"
+                      ToolTip="{DynamicResource LOCSaveManagerIgnoreProfileTooltip}"
+                      Visibility="{Binding NewGlobalIsOneProfile, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+            <Button Command="{Binding AddGlobalPatternCommand}" Padding="12,5"
+                    Content="{DynamicResource LOCSaveManagerAddPattern}"
+                    ToolTip="{DynamicResource LOCSaveManagerAddPatternTooltip}"/>
+        </WrapPanel>
 
         <Border BorderBrush="{DynamicResource NormalBorderBrush}" BorderThickness="1" CornerRadius="4"
-                MaxHeight="160" MaxWidth="560" HorizontalAlignment="Left" MinWidth="420">
-            <ListBox ItemsSource="{Binding GlobalExcludePatternItems}" Background="Transparent" BorderThickness="0">
+                MaxHeight="220" HorizontalAlignment="Left" MinWidth="520">
+            <ListBox ItemsSource="{Binding GlobalRuleItems}" Background="Transparent" BorderThickness="0">
                 <ListBox.ItemTemplate>
                     <DataTemplate>
-                        <Grid Margin="2">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{Binding}" VerticalAlignment="Center" Foreground="{DynamicResource TextBrush}"/>
-                            <Button Grid.Column="1" Content="✕" Padding="8,2" Margin="12,0,0,0"
-                                    Command="{Binding DataContext.RemoveGlobalPatternCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
-                                    CommandParameter="{Binding}"
+                        <StackPanel Orientation="Horizontal" Margin="2,3">
+                            <TextBlock Text="{Binding Pattern}" VerticalAlignment="Center" MinWidth="140" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextBrush}"/>
+                            <ComboBox SelectedIndex="{Binding ScopeIndex}" MinWidth="200" Margin="8,0,0,0"
+                                      ToolTip="{DynamicResource LOCSaveManagerIgnoreScopeTooltip}">
+                                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeAllGames}"/>
+                                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeAllProfiles}"/>
+                                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeGamesAndProfiles}"/>
+                                <ComboBoxItem Content="{DynamicResource LOCSaveManagerScopeOneProfile}"/>
+                            </ComboBox>
+                            <ComboBox ItemsSource="{Binding ProfileOptions}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding ProfileId}" MinWidth="160" Margin="8,0,0,0"
+                                      ToolTip="{DynamicResource LOCSaveManagerIgnoreProfileTooltip}"
+                                      Visibility="{Binding IsOneProfile, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                            <Button Content="✕" Command="{Binding RemoveCommand}" Padding="8,2" Margin="8,0,0,0"
                                     ToolTip="{DynamicResource LOCSaveManagerRemoveTooltip}"/>
-                        </Grid>
+                        </StackPanel>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
@@ -112,10 +126,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center">
+                                <CheckBox IsChecked="{Binding Enabled}" ToolTip="{DynamicResource LOCSaveManagerScheduleEnabledTooltip}" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding Summary}" FontWeight="SemiBold"/>
                                 </CheckBox>
-                                <Button Grid.Column="1" Command="{Binding RunNowCommand}" Padding="10,4" Margin="8,0,0,0"
+                                <Button Grid.Column="1" Command="{Binding RunNowCommand}" ToolTip="{DynamicResource LOCSaveManagerRunNowTooltip}" Padding="10,4" Margin="8,0,0,0"
                                         Content="{DynamicResource LOCSaveManagerPromptRunNow}"/>
                                 <Button Grid.Column="2" Command="{Binding RemoveCommand}" Padding="10,4" Margin="8,0,0,0"
                                         Content="✕" ToolTip="{DynamicResource LOCSaveManagerRemoveTooltip}"/>
@@ -123,16 +137,16 @@
 
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
                                 <TextBlock Text="{DynamicResource LOCSaveManagerFrequency}" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <ComboBox SelectedIndex="{Binding FrequencyIndex}" MinWidth="120">
+                                <ComboBox SelectedIndex="{Binding FrequencyIndex}" ToolTip="{DynamicResource LOCSaveManagerFrequencyDetail}" MinWidth="120">
                                     <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleDaily}"/>
                                     <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleWeekly}"/>
                                     <ComboBoxItem Content="{DynamicResource LOCSaveManagerScheduleMonthly}"/>
                                 </ComboBox>
 
                                 <TextBlock Text="{DynamicResource LOCSaveManagerTime}" VerticalAlignment="Center" Margin="20,0,8,0"/>
-                                <ComboBox ItemsSource="{Binding HourOptions}" SelectedItem="{Binding Hour}" MinWidth="60"/>
+                                <ComboBox ItemsSource="{Binding HourOptions}" ToolTip="{DynamicResource LOCSaveManagerTimeDetail}" SelectedItem="{Binding Hour}" MinWidth="60"/>
                                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
-                                <ComboBox ItemsSource="{Binding MinuteOptions}" SelectedItem="{Binding Minute}" MinWidth="60"/>
+                                <ComboBox ItemsSource="{Binding MinuteOptions}" ToolTip="{DynamicResource LOCSaveManagerTimeDetail}" SelectedItem="{Binding Minute}" MinWidth="60"/>
 
                                 <StackPanel Orientation="Horizontal" Visibility="{Binding IsMonthly, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Text="{DynamicResource LOCSaveManagerDayOfMonth}" VerticalAlignment="Center" Margin="20,0,8,0"/>
@@ -142,13 +156,13 @@
                             </StackPanel>
 
                             <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsWeekly, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <CheckBox Content="{Binding MondayLabel}" IsChecked="{Binding Monday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding TuesdayLabel}" IsChecked="{Binding Tuesday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding WednesdayLabel}" IsChecked="{Binding Wednesday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding ThursdayLabel}" IsChecked="{Binding Thursday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding FridayLabel}" IsChecked="{Binding Friday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding SaturdayLabel}" IsChecked="{Binding Saturday}" Margin="0,0,12,0"/>
-                                <CheckBox Content="{Binding SundayLabel}" IsChecked="{Binding Sunday}"/>
+                                <CheckBox Content="{Binding MondayLabel}" IsChecked="{Binding Monday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding TuesdayLabel}" IsChecked="{Binding Tuesday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding WednesdayLabel}" IsChecked="{Binding Wednesday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding ThursdayLabel}" IsChecked="{Binding Thursday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding FridayLabel}" IsChecked="{Binding Friday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding SaturdayLabel}" IsChecked="{Binding Saturday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}" Margin="0,0,12,0"/>
+                                <CheckBox Content="{Binding SundayLabel}" IsChecked="{Binding Sunday}" ToolTip="{DynamicResource LOCSaveManagerWeekdayTooltip}"/>
                             </WrapPanel>
 
                             <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
@@ -157,7 +171,7 @@
                                 <Button Command="{Binding ChooseGamesCommand}" Padding="10,4" Margin="12,0,0,0"
                                         Content="{DynamicResource LOCSaveManagerChooseGames}"
                                         ToolTip="{DynamicResource LOCSaveManagerGamesDetail}"/>
-                                <Button Command="{Binding AllGamesCommand}" Padding="10,4" Margin="8,0,0,0"
+                                <Button Command="{Binding AllGamesCommand}" ToolTip="{DynamicResource LOCSaveManagerAllGamesTooltip}" Padding="10,4" Margin="8,0,0,0"
                                         Content="{DynamicResource LOCSaveManagerAllGamesWithSaves}"/>
                             </StackPanel>
 
@@ -177,7 +191,7 @@
                                 <StackPanel Orientation="Horizontal"
                                             Visibility="{Binding IsProfileSelection, Converter={StaticResource BooleanToVisibilityConverter}}">
                                     <TextBlock Text="{Binding ProfilesSummary}" VerticalAlignment="Center" Margin="12,0,0,0" FontWeight="SemiBold"/>
-                                    <Button Command="{Binding ChooseProfilesCommand}" Padding="10,4" Margin="8,0,0,0"
+                                    <Button Command="{Binding ChooseProfilesCommand}" ToolTip="{DynamicResource LOCSaveManagerChooseProfilesTooltip}" Padding="10,4" Margin="8,0,0,0"
                                             Content="{DynamicResource LOCSaveManagerChooseProfiles}"/>
                                 </StackPanel>
                             </StackPanel>
@@ -191,7 +205,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Button Command="{Binding AddScheduleCommand}" HorizontalAlignment="Left" Padding="10,6" Margin="0,2,0,0">
+        <Button Command="{Binding AddScheduleCommand}" ToolTip="{DynamicResource LOCSaveManagerAddScheduleTooltip}" HorizontalAlignment="Left" Padding="10,6" Margin="0,2,0,0">
             <StackPanel Orientation="Horizontal">
                 <TextBlock Text="➕" Margin="0,0,6,0"/>
                 <TextBlock Text="{DynamicResource LOCSaveManagerNewSchedule}"/>
@@ -263,11 +277,11 @@
                   Margin="0,0,0,5"/>
 
         <CheckBox Content="{DynamicResource LOCSaveManagerSyncConfigInBackground}"
-                  IsChecked="{Binding SyncConfigInBackground}"
+                  IsChecked="{Binding SyncConfigInBackground}" ToolTip="{DynamicResource LOCSaveManagerSyncConfigInBackgroundTooltip}"
                   Margin="0,0,0,5"/>
 
         <CheckBox Content="{DynamicResource LOCSaveManagerEnableStatusTags}"
-                  IsChecked="{Binding EnableStatusTags}"
+                  IsChecked="{Binding EnableStatusTags}" ToolTip="{DynamicResource LOCSaveManagerEnableStatusTagsTooltip}"
                   Margin="0,0,0,5"/>
 
         <CheckBox Content="{DynamicResource LOCSaveManagerEnableProfiles}"
