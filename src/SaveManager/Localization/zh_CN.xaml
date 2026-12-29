@@ -546,4 +546,14 @@
     <sys:String x:Key="LOCSaveManagerScopeOneProfile" xml:space="preserve">指定的配置档案</sys:String>
     <sys:String x:Key="LOCSaveManagerNoProfilesYet" xml:space="preserve">还没有配置档案，请先创建一个。</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgBackupsRecovered" xml:space="preserve">在备份文件夹中发现了 {0} 个备份，已加入列表。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteScheduleTooltip" xml:space="preserve">删除此计划。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteBackupTooltip" xml:space="preserve">删除此备份。若启用云同步，也会从云端删除。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteRuleTooltip" xml:space="preserve">移除此忽略规则。</sys:String>
+    <sys:String x:Key="LOCSaveManagerClearMatchDetail" xml:space="preserve">取消游戏与此存档配置的关联，备份和路径会保留。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsOnly" xml:space="preserve">仅删除本地备份</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsDetail" xml:space="preserve">删除此配置在本机上的所有备份。配置（存档路径、关联）和云端不会受影响。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsConfirm" xml:space="preserve">要删除“{0}”的所有本地备份吗？配置会保留，云端不会有任何删除。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsTooltip" xml:space="preserve">仅删除此游戏的本地备份（保留配置和云端）。</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgLocalBackupsDeleted" xml:space="preserve">已删除“{1}”的 {0} 个本地备份。</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteAllBackupsDanger" xml:space="preserve">⚠ 删除配置和备份（云端和本地）</sys:String>
 </ResourceDictionary>

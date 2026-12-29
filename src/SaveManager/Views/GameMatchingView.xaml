@@ -200,7 +200,7 @@
                     </DataGridTemplateColumn>
                     
                     <!-- 操作按钮 -->
-                    <DataGridTemplateColumn Header="" Width="80" IsReadOnly="True">
+                    <DataGridTemplateColumn Header="" Width="120" IsReadOnly="True">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -213,11 +213,19 @@
                                         <TextBlock Text="✕" FontSize="12"/>
                                     </Button>
 
+                                    <Button Command="{Binding DataContext.DeleteLocalBackupsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="{DynamicResource LOCSaveManagerDeleteLocalBackupsTooltip}"
+                                            Padding="4"
+                                            Margin="0,0,4,0">
+                                        <TextBlock Text="🧹" FontSize="12"/>
+                                    </Button>
+
                                     <Button Command="{Binding DataContext.DeleteConfigCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                             CommandParameter="{Binding}"
                                             ToolTip="{DynamicResource LOCSaveManagerGameMatchingDeleteConfigTooltip}"
                                             Padding="4">
-                                        <TextBlock Text="🗑" FontSize="12" Foreground="Red"/>
+                                        <TextBlock Text="⚠" FontSize="12" Foreground="Red"/>
                                     </Button>
                                 </StackPanel>
                             </DataTemplate>

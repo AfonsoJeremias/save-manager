@@ -479,4 +479,14 @@
     <sys:String x:Key="LOCSaveManagerScopeOneProfile" xml:space="preserve">Um perfil específico</sys:String>
     <sys:String x:Key="LOCSaveManagerNoProfilesYet" xml:space="preserve">Ainda não há perfis. Crie um primeiro.</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgBackupsRecovered" xml:space="preserve">{0} backup(s) encontrado(s) nas pastas de backup foram adicionado(s) à lista.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteScheduleTooltip" xml:space="preserve">Exclui este agendamento.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteBackupTooltip" xml:space="preserve">Exclui este backup. Se a sincronização na nuvem estiver ativada, ele também é apagado da nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteRuleTooltip" xml:space="preserve">Remove esta regra de ignorar.</sys:String>
+    <sys:String x:Key="LOCSaveManagerClearMatchDetail" xml:space="preserve">Desfaz a associação do jogo com esta configuração de saves. Backups e caminhos são mantidos.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsOnly" xml:space="preserve">Apagar só os backups locais</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsDetail" xml:space="preserve">Apaga todos os backups guardados neste PC desta configuração. A configuração (caminhos, associação) e a nuvem não são alteradas.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsConfirm" xml:space="preserve">Apagar TODOS os backups LOCAIS de "{0}"? A configuração é mantida e nada é removido da nuvem.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsTooltip" xml:space="preserve">Apaga só os backups locais deste jogo (mantém a configuração e a nuvem).</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgLocalBackupsDeleted" xml:space="preserve">{0} backup(s) local(is) de "{1}" apagado(s).</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteAllBackupsDanger" xml:space="preserve">⚠ Apagar configuração e backups (nuvem e local)</sys:String>
 </ResourceDictionary>

@@ -546,4 +546,14 @@ Are you sure you want to continue?</sys:String>
     <sys:String x:Key="LOCSaveManagerScopeOneProfile" xml:space="preserve">One specific profile</sys:String>
     <sys:String x:Key="LOCSaveManagerNoProfilesYet" xml:space="preserve">There are no profiles yet. Create one first.</sys:String>
     <sys:String x:Key="LOCSaveManagerMsgBackupsRecovered" xml:space="preserve">{0} backup(s) found in the backup folders were added to the list.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteScheduleTooltip" xml:space="preserve">Delete this schedule.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteBackupTooltip" xml:space="preserve">Delete this backup. If cloud sync is on, it is also deleted from the cloud.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteRuleTooltip" xml:space="preserve">Remove this ignore rule.</sys:String>
+    <sys:String x:Key="LOCSaveManagerClearMatchDetail" xml:space="preserve">Unlinks the game from this save configuration. Backups and paths are kept.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsOnly" xml:space="preserve">Delete local backups only</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsDetail" xml:space="preserve">Deletes every backup stored on this PC for this configuration. The configuration (save paths, association) and the cloud are not touched.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsConfirm" xml:space="preserve">Delete all LOCAL backups of "{0}"? The configuration is kept and nothing is removed from the cloud.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteLocalBackupsTooltip" xml:space="preserve">Delete only the local backups of this game (keeps the configuration and the cloud).</sys:String>
+    <sys:String x:Key="LOCSaveManagerMsgLocalBackupsDeleted" xml:space="preserve">{0} local backup(s) of "{1}" deleted.</sys:String>
+    <sys:String x:Key="LOCSaveManagerDeleteAllBackupsDanger" xml:space="preserve">⚠ Delete configuration and backups (cloud and local)</sys:String>
 </ResourceDictionary>

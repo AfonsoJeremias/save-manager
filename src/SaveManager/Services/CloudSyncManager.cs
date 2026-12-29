@@ -681,6 +681,7 @@ namespace SaveManager.Services
 
                     logger.Info($"Backup {backup.Name} uploaded to cloud successfully");
                     PendingUploads.Remove(backup.ConfigId, backup.BackupFilePath);
+                    PendingDeletions.Remove(new PendingCloudDeletion { ConfigId = backup.ConfigId, BackupFileName = Path.GetFileName(backup.BackupFilePath) });
                     return true;
                 }
 
@@ -748,6 +749,31 @@ namespace SaveManager.Services
         /// <summary>
         /// 从云端删除备份文件
         /// </summary>
+        /// <summary>
+        /// Registra um backup apagado no PC cujo arquivo na nuvem não pôde ser apagado (offline/erro).
+        /// Não registra o que apenas foi atualizado/sobrescrito: "Latest" é sempre regravado, e um backup
+        /// cujo arquivo ainda existe localmente não foi apagado.
+        /// </summary>
+        private void RememberFailedCloudDelete(SaveBackup backup, string gameName)
+        {
+            try
+            {
+                if (backup.Name == "Latest") return;
+
+                var fileName = Path.GetFileName(backup.BackupFilePath);
+                var stillLocal = backupService.GetBackupsByConfigId(backup.ConfigId)
+                    .Any(b => Path.GetFileName(b.BackupFilePath) == fileName)
+                    || File.Exists(backupService.GetFullBackupPath(backup.BackupFilePath));
+                if (stillLocal) return;
+
+                PendingDeletions.Add(backup.ConfigId, gameName ?? backupService.GetConfigByConfigId(backup.ConfigId)?.GameName, backup.Name, backup.BackupFilePath);
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, "Could not remember failed cloud delete");
+            }
+        }
+
         public async Task<bool> DeleteBackupFromCloudAsync(SaveBackup backup, string gameName = null)
         {
             if (GetCloudSyncEnabled?.Invoke() != true) return false;
@@ -788,13 +814,13 @@ namespace SaveManager.Services
                 }
 
                 // Sem acesso à nuvem: lembra para perguntar depois, senão o arquivo ficaria ocupando espaço.
-                PendingDeletions.Add(backup.ConfigId, gameName ?? backupService.GetConfigByConfigId(backup.ConfigId)?.GameName, backup.Name, backup.BackupFilePath);
+                RememberFailedCloudDelete(backup, gameName);
                 return false;
             }
             catch (Exception ex)
             {
                 logger.Error(ex, $"Failed to delete backup {backup.Name} from cloud");
-                PendingDeletions.Add(backup.ConfigId, gameName ?? backupService.GetConfigByConfigId(backup.ConfigId)?.GameName, backup.Name, backup.BackupFilePath);
+                RememberFailedCloudDelete(backup, gameName);
                 return false;
             }
         }

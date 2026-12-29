@@ -364,8 +364,7 @@ namespace SaveManager
         private void OpenSaveManager(Game game)
         {
             // Inclui na lista os backups que estão nas pastas mas não estavam registrados
-            var existingConfig = backupService.GetGameConfig(game.Id);
-            if (existingConfig != null) backupService.RegisterUntrackedBackups(existingConfig.ConfigId);
+            RescanBackups(backupService.GetGameConfig(game.Id));
 
             if (IsFullscreen)
             {
@@ -957,7 +956,7 @@ namespace SaveManager
             // Backups que estão nas pastas mas não estavam na lista (ex.: de versões antigas)
             backgroundTaskManager.RunTask("ScanBackupFolders", () =>
             {
-                var found = backupService.RegisterAllUntrackedBackups();
+                var found = backupService.RegisterAllUntrackedBackups(ResolveConfigForLostBackup);
                 if (found > 0)
                 {
                     PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_Recovered_{Guid.NewGuid()}",

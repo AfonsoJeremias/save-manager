@@ -168,6 +168,7 @@ namespace SaveManager.Fullscreen
 
         private void Poll()
         {
+            if (finished || frame == null) return;
             var now = ReadButtons();
             var newly = (ushort)(now & ~lastButtons);
             lastButtons = now;
@@ -228,6 +229,7 @@ namespace SaveManager.Fullscreen
             prompts = newPrompts;
             finished = false;
             result = new MenuResult();
+            lastButtons = ReadButtons(); // botão ainda pressionado do menu anterior só vale depois de solto
 
             titleText.Text = title ?? "";
             subtitleText.Text = subtitle ?? "";
@@ -250,14 +252,12 @@ namespace SaveManager.Fullscreen
         {
             if ((bool)e.NewValue)
             {
-                lastButtons = ReadButtons(); // botões já pressionados ao abrir só valem depois de soltos
                 if (pollTimer == null)
                 {
                     pollTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
                     pollTimer.Tick += (a, b) => Poll();
                 }
                 pollTimer.Start();
-                Dispatcher.BeginInvoke(new Action(FocusSelected), DispatcherPriority.Loaded);
             }
             else
             {
@@ -355,9 +355,12 @@ namespace SaveManager.Fullscreen
             EndModal();
         }
 
+        /// <summary>
+        /// Termina só a espera pela escolha. A janela continua visível: o próximo menu troca o conteúdo
+        /// no lugar e os diálogos do Playnite abrem por cima dela (como no QuickAdd), sem piscar.
+        /// </summary>
         private void EndModal()
         {
-            window.Hide();
             if (frame != null) frame.Continue = false;
         }
 
@@ -384,9 +387,8 @@ namespace SaveManager.Fullscreen
             window.WindowStyle = WindowStyle.None;
             window.ResizeMode = ResizeMode.NoResize;
             window.ShowInTaskbar = false;
-            window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
-            window.Width = owner?.ActualWidth ?? SystemParameters.PrimaryScreenWidth;
-            window.Height = owner?.ActualHeight ?? SystemParameters.PrimaryScreenHeight;
+            window.WindowStartupLocation = WindowStartupLocation.Manual;
+            ApplyOwnerBounds(window, owner);
             view.window = window;
             window.IsVisibleChanged += view.OnVisibleChanged;
             window.Closed += (s, e) =>
@@ -401,20 +403,53 @@ namespace SaveManager.Fullscreen
             instance = view;
         }
 
+        private static void ApplyOwnerBounds(Window window, Window owner)
+        {
+            try
+            {
+                var source = owner != null ? PresentationSource.FromVisual(owner) : null;
+                if (source == null || owner.ActualWidth < 1) { window.WindowState = WindowState.Maximized; return; }
+                var topLeft = source.CompositionTarget.TransformFromDevice.Transform(owner.PointToScreen(new Point(0, 0)));
+                window.WindowState = WindowState.Normal;
+                window.Left = topLeft.X;
+                window.Top = topLeft.Y;
+                window.Width = owner.ActualWidth;
+                window.Height = owner.ActualHeight;
+            }
+            catch { window.WindowState = WindowState.Maximized; }
+        }
+
+        private static int hideToken;
+
         /// <summary>Mostra o menu e devolve a escolha (Index = -1 se o usuário voltar).</summary>
         public static MenuResult Show(IPlayniteAPI api, string title, string subtitle, IList<MenuItemModel> items, int selected, MenuPrompts prompts)
         {
             if (instance == null || hostWindow == null) CreateHost(api);
             var view = instance;
             var window = hostWindow;
+
+            hideToken++; // cancela o "esconder" agendado: continuamos na mesma sessão de menus
             view.Configure(title, subtitle, items, selected, prompts ?? new MenuPrompts());
 
-            // Laço de mensagens próprio: a janela só é ocultada (não fechada) entre um menu e outro.
-            view.frame = new DispatcherFrame();
-            window.Show();
+            if (!window.IsVisible) window.Show();
             window.Activate();
+            view.Dispatcher.BeginInvoke(new Action(view.FocusSelected), DispatcherPriority.Loaded);
+
+            // Espera a escolha com um laço de mensagens próprio; a janela não é fechada nem escondida.
+            view.frame = new DispatcherFrame();
             Dispatcher.PushFrame(view.frame);
-            return view.result;
+            var chosen = view.result;
+            view.frame = null;
+
+            // Só esconde quando o fluxo de menus terminou: se outro menu abrir logo em seguida
+            // (navegação) o Show acima cancela isso. Se um diálogo do Playnite abrir antes, ele fica por cima.
+            var token = ++hideToken;
+            window.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (token == hideToken && window.IsVisible) window.Hide();
+            }), DispatcherPriority.Background);
+
+            return chosen;
         }
     }
 }

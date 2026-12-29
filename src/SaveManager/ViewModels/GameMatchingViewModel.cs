@@ -341,6 +341,7 @@ namespace SaveManager.ViewModels
         public ICommand ToggleConfigSortCommand { get; }
         public ICommand ToggleStatusSortCommand { get; }
         public ICommand DeleteConfigCommand { get; }
+        public ICommand DeleteLocalBackupsCommand { get; }
 
         /// <summary>
         /// 窗口关闭事件
@@ -372,6 +373,7 @@ namespace SaveManager.ViewModels
             ToggleConfigSortCommand = new RelayCommand(ToggleConfigSort);
             ToggleStatusSortCommand = new RelayCommand(ToggleStatusSort);
             DeleteConfigCommand = new RelayCommand<GameMatchingItem>(DeleteConfig);
+            DeleteLocalBackupsCommand = new RelayCommand<GameMatchingItem>(DeleteLocalBackups);
 
             LoadData();
         }
@@ -395,6 +397,7 @@ namespace SaveManager.ViewModels
             ToggleConfigSortCommand = new RelayCommand(ToggleConfigSort);
             ToggleStatusSortCommand = new RelayCommand(ToggleStatusSort);
             DeleteConfigCommand = new RelayCommand<GameMatchingItem>(DeleteConfig);
+            DeleteLocalBackupsCommand = new RelayCommand<GameMatchingItem>(DeleteLocalBackups);
 
             LoadDataForNewConfigs();
         }
@@ -418,6 +421,7 @@ namespace SaveManager.ViewModels
             ToggleConfigSortCommand = new RelayCommand(ToggleConfigSort);
             ToggleStatusSortCommand = new RelayCommand(ToggleStatusSort);
             DeleteConfigCommand = new RelayCommand<GameMatchingItem>(DeleteConfig);
+            DeleteLocalBackupsCommand = new RelayCommand<GameMatchingItem>(DeleteLocalBackups);
 
             LoadDataForSingleGame();
         }
@@ -809,6 +813,28 @@ namespace SaveManager.ViewModels
                 
                 UpdateUnmatchedCount();
             }
+        }
+
+        /// <summary>Apaga só os backups locais deste jogo; a configuração e a nuvem não são alteradas.</summary>
+        private void DeleteLocalBackups(GameMatchingItem item)
+        {
+            if (item == null) return;
+
+            var result = playniteApi.Dialogs.ShowMessage(
+                string.Format(ResourceProvider.GetString("LOCSaveManagerDeleteLocalBackupsConfirm"), item.ConfigGameName),
+                "Save Manager",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Warning);
+            if (result != MessageBoxResult.Yes) return;
+
+            var count = 0;
+            foreach (var backup in backupService.GetBackupsByConfigId(item.Config.ConfigId).ToList())
+            {
+                try { backupService.DeleteBackup(backup); count++; }
+                catch (Exception ex) { playniteApi.Dialogs.ShowErrorMessage(ex.Message, "Save Manager"); }
+            }
+
+            playniteApi.Dialogs.ShowMessage(string.Format(ResourceProvider.GetString("LOCSaveManagerMsgLocalBackupsDeleted"), count, item.ConfigGameName));
         }
 
         private void DeleteConfig(GameMatchingItem item)

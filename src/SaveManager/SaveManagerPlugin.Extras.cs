@@ -228,8 +228,10 @@ namespace SaveManager
                         continue;
                     }
 
-                    // O backup foi recriado localmente: não é órfão.
-                    if (backupService.GetBackupsByConfigId(entry.ConfigId).Any(b => Path.GetFileName(b.BackupFilePath) == entry.BackupFileName))
+                    // O backup foi recriado/atualizado localmente (mesmo arquivo na lista ou em disco): não é órfão.
+                    if (backupService.GetBackupsByConfigId(entry.ConfigId).Any(b => Path.GetFileName(b.BackupFilePath) == entry.BackupFileName)
+                        || File.Exists(Path.Combine(backupService.GetGameBackupDirectory(entry.ConfigId), entry.BackupFileName))
+                        || cloudSyncManager.PendingUploads.GetAll().Any(u => u.ConfigId == entry.ConfigId && u.BackupFileName == entry.BackupFileName))
                     {
                         cloudSyncManager.PendingDeletions.Remove(entry);
                         continue;
@@ -555,7 +557,7 @@ namespace SaveManager
             {
                 var entries = new List<Entry>
                 {
-                    new Entry("🔘", L("Enabled"), OnOff(s.Enabled), "", () =>
+                    new Entry("🔘", L("Enabled"), OnOff(s.Enabled), L("ScheduleEnabledTooltip"), () =>
                     {
                         s.Enabled = !s.Enabled;
                         if (s.Enabled) s.LastRun = DateTime.Now;
@@ -571,7 +573,7 @@ namespace SaveManager
                     new Entry("🕒", L("Time"), s.TimeText, L("TimeDetail"), () => PickTime(s))
                 };
                 if (s.Frequency == ScheduleFrequency.Weekly)
-                    entries.Add(new Entry("📅", L("DaysOfWeek"), DescribeSchedule(s).Split('•')[0].Trim(), "", () => PickDays(s)));
+                    entries.Add(new Entry("📅", L("DaysOfWeek"), DescribeSchedule(s).Split('•')[0].Trim(), L("WeekdayTooltip"), () => PickDays(s)));
                 if (s.Frequency == ScheduleFrequency.Monthly)
                     entries.Add(new Entry("📅", L("DayOfMonth"), s.DayOfMonth.ToString(), L("DayOfMonthDetail"), () => PickDayOfMonth(s)));
                 entries.Add(new Entry("🎮", L("Games"), s.GameIds.Count == 0 ? L("AllGamesWithSaves") : string.Format(L("NGames"), s.GameIds.Count), L("GamesDetail"), () => PickScheduleGames(s)));
@@ -589,7 +591,7 @@ namespace SaveManager
                     }));
                     if (s.ProfileMode == 2)
                     {
-                        entries.Add(new Entry("🗂", L("ChooseProfiles"), string.Format(L("NProfiles"), s.ProfileIds.Count), "", () => PickScheduleProfiles(s)));
+                        entries.Add(new Entry("🗂", L("ChooseProfiles"), string.Format(L("NProfiles"), s.ProfileIds.Count), L("ChooseProfilesTooltip"), () => PickScheduleProfiles(s)));
                     }
                 }
                 entries.Add(new Entry("☁️", L("UploadToCloud"), OnOff(s.UploadToCloud), L("UploadToCloudDetail"), () =>
@@ -597,8 +599,8 @@ namespace SaveManager
                     s.UploadToCloud = !s.UploadToCloud;
                     settings.SaveLocalSettings();
                 }));
-                entries.Add(new Entry("▶", L("PromptRunNow"), "", "", () => RunScheduleNow(s)));
-                entries.Add(new Entry("🗑", L("Delete"), "", "", () =>
+                entries.Add(new Entry("▶", L("PromptRunNow"), "", L("RunNowTooltip"), () => RunScheduleNow(s)));
+                entries.Add(new Entry("🗑", L("Delete"), "", L("DeleteScheduleTooltip"), () =>
                 {
                     if (!Confirm(L("Delete") + "?")) return;
                     settings.BackupSchedules.Remove(s);
@@ -622,7 +624,7 @@ namespace SaveManager
         private void PickScheduleProfiles(BackupSchedule s)
         {
             RunMenu(L("Profiles"), () => null, () => backupService.GetAllProfiles().Select(p =>
-                new Entry(s.ProfileIds.Contains(p.ConfigId) ? "☑" : "☐", p.GameName, "", "", () =>
+                new Entry(s.ProfileIds.Contains(p.ConfigId) ? "☑" : "☐", p.GameName, "", ProfileInfo(p), () =>
                 {
                     if (!s.ProfileIds.Remove(p.ConfigId)) s.ProfileIds.Add(p.ConfigId);
                     settings.SaveLocalSettings();
@@ -673,7 +675,7 @@ namespace SaveManager
             var culture = UiCulture();
             var order = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
             RunMenu(L("DaysOfWeek"), () => null, () => order.Select(d => new Entry(s.Days.Contains(d) ? "☑" : "☐",
-                culture.DateTimeFormat.GetDayName(d), "", "", () =>
+                culture.DateTimeFormat.GetDayName(d), "", L("WeekdayTooltip"), () =>
                 {
                     if (!s.Days.Remove(d)) s.Days.Add(d);
                     s.LastRun = DateTime.Now;
@@ -687,14 +689,14 @@ namespace SaveManager
             {
                 var entries = new List<Entry>
                 {
-                    new Entry("✔", L("AllGamesWithSaves"), s.GameIds.Count == 0 ? "✓" : "", "", () =>
+                    new Entry("✔", L("AllGamesWithSaves"), s.GameIds.Count == 0 ? "✓" : "", L("AllGamesTooltip"), () =>
                     {
                         s.GameIds.Clear();
                         settings.SaveLocalSettings();
                     })
                 };
                 entries.AddRange(PlayniteApi.Database.Games.Where(g => HasSaveConfig(g.Id)).OrderBy(g => g.Name).Select(g =>
-                    new Entry(s.GameIds.Contains(g.Id) ? "☑" : "☐", g.Name, "", "", () =>
+                    new Entry(s.GameIds.Contains(g.Id) ? "☑" : "☐", g.Name, "", L("GamesDetail"), () =>
                     {
                         if (!s.GameIds.Remove(g.Id)) s.GameIds.Add(g.Id);
                         settings.SaveLocalSettings();
@@ -743,7 +745,9 @@ namespace SaveManager
                 var models = new List<MenuItemModel> { new MenuItemModel { Icon = "←", Text = L("Back") } };
                 models.AddRange(entries.Select(e => new MenuItemModel
                 {
-                    Icon = e.Icon, Text = e.Text, Value = e.Value, Detail = e.Detail, IsEnabled = e.Enabled
+                    Icon = e.Icon, Text = e.Text, Value = e.Value,
+                    Detail = string.IsNullOrEmpty(e.Detail) ? (string.IsNullOrEmpty(e.Value) ? e.Text : $"{e.Text}: {e.Value}") : e.Detail,
+                    IsEnabled = e.Enabled
                 }));
 
                 var res = FullscreenMenu.Show(PlayniteApi, title, subtitle?.Invoke(), models, Math.Min(selected, models.Count - 1),
@@ -835,10 +839,28 @@ namespace SaveManager
 
         // Backups -----------------------------------------------------------------------------
 
+        /// <summary>Resolve o jogo de um backup "perdido" pelo GameName do backup_info.json.</summary>
+        private GameSaveConfig ResolveConfigForLostBackup(string gameName)
+        {
+            var existing = backupService.GetConfigByGameName(gameName);
+            if (existing != null) return existing;
+
+            var game = PlayniteApi.Database.Games.FirstOrDefault(g => string.Equals(g.Name, gameName, StringComparison.OrdinalIgnoreCase));
+            return game == null ? null : backupService.GetOrCreateGameConfig(game.Id, game.Name);
+        }
+
+        /// <summary>Atualiza a lista de backups de um jogo com o que existe nas pastas (inclusive pastas antigas).</summary>
+        private void RescanBackups(GameSaveConfig config)
+        {
+            if (config == null) return;
+            backupService.RegisterUntrackedBackups(config.ConfigId);
+            backupService.RegisterLostBackups(name =>
+                string.Equals(name, config.GameName, StringComparison.OrdinalIgnoreCase) ? config : null);
+        }
+
         private void ShowBackups(Game game)
         {
-            var cfg = backupService.GetGameConfig(game.Id);
-            if (cfg != null) backupService.RegisterUntrackedBackups(cfg.ConfigId);
+            RescanBackups(backupService.GetGameConfig(game.Id));
             RunMenu(L("Backups"), () => game.Name, () =>
             {
                 var list = backupService.GetBackups(game.Id).OrderByDescending(b => b.CreatedAt).ToList();
@@ -877,7 +899,7 @@ namespace SaveManager
                     if (!backup.IsLocalFileExists) { PlayniteApi.Dialogs.ShowMessage(L("StoredCloudOnly")); return; }
                     if (Confirm(L("MsgReuploadConfirm").Replace("\n", " "))) RunBackgroundCloudSync(backup, game.Name, true);
                 }),
-                new Entry("🗑", L("Delete"), "", "", () =>
+                new Entry("🗑", L("Delete"), "", L("DeleteBackupTooltip"), () =>
                 {
                     if (DeleteBackupInteractive(game, backup)) throw new OperationCanceledException();
                 })
@@ -912,8 +934,8 @@ namespace SaveManager
             {
                 var entries = new List<Entry>
                 {
-                    new Entry("➕", L("AddFolder"), "", "", () => AddPath(game, selector, true)),
-                    new Entry("➕", L("AddFile"), "", "", () => AddPath(game, selector, false))
+                    new Entry("➕", L("AddFolder"), "", L("AddFolderTooltip"), () => AddPath(game, selector, true)),
+                    new Entry("➕", L("AddFile"), "", L("AddFileTooltip"), () => AddPath(game, selector, false))
                 };
                 var config = backupService.GetGameConfig(game.Id);
                 if (config != null)
@@ -1147,7 +1169,7 @@ namespace SaveManager
                 };
                 if (games.Count > 0)
                 {
-                    entries.Add(new Entry("✂", L("GameMatchingClearMatch"), "", "", () =>
+                    entries.Add(new Entry("✂", L("GameMatchingClearMatch"), "", L("ClearMatchDetail"), () =>
                     {
                         if (!Confirm(L("GameMatchingClearMatch") + "?")) return;
                         foreach (var g in games) UnlinkGame(g, config);
@@ -1155,8 +1177,48 @@ namespace SaveManager
                         throw new OperationCanceledException();
                     }));
                 }
+                entries.Add(new Entry("🧹", L("DeleteLocalBackupsOnly"), backupService.GetBackupsByConfigId(config.ConfigId).Count.ToString(),
+                    L("DeleteLocalBackupsDetail"), () =>
+                    {
+                        if (!Confirm(string.Format(L("DeleteLocalBackupsConfirm"), config.GameName))) return;
+                        var n = DeleteLocalBackupsOnly(config);
+                        PlayniteApi.Notifications.Add(new NotificationMessage($"SaveManager_LocalDeleted_{Guid.NewGuid()}",
+                            string.Format(L("MsgLocalBackupsDeleted"), n, config.GameName), NotificationType.Info));
+                    }));
+                entries.Add(new Entry("⚠", L("DeleteAllBackupsDanger"), "", L("GameMatchingDeleteConfigTooltip"), () =>
+                {
+                    if (!Confirm(string.Format(L("GameMatchingDeleteConfigConfirm"), config.GameName).Replace("\n", " "))) return;
+                    DeleteConfigEverywhere(config);
+                    throw new OperationCanceledException();
+                }));
                 return entries;
             }, closeOnCancel: true);
+        }
+
+        /// <summary>Apaga só os backups locais; a configuração (caminhos, associação) e a nuvem não são alteradas.</summary>
+        internal int DeleteLocalBackupsOnly(GameSaveConfig config)
+        {
+            var count = 0;
+            foreach (var backup in backupService.GetBackupsByConfigId(config.ConfigId).ToList())
+            {
+                try { backupService.DeleteBackup(backup); count++; }
+                catch (Exception ex) { logger.Warn(ex, $"Could not delete local backup {backup.Name}"); }
+            }
+            return count;
+        }
+
+        private void DeleteConfigEverywhere(GameSaveConfig config)
+        {
+            var configId = config.ConfigId;
+            backupService.DeleteGameConfig(configId);
+            if (settings.CloudSyncEnabled && cloudSyncManager != null)
+            {
+                backgroundTaskManager.RunTask("DeleteConfigCloud", async () =>
+                {
+                    await cloudSyncManager.DeleteCloudGameFolderAsync(configId.ToString());
+                    await cloudSyncManager.UploadConfigToCloudAsync();
+                });
+            }
         }
 
         /// <summary>Lista completa da biblioteca (sem limite) para escolher o jogo, com busca.</summary>
@@ -1318,7 +1380,7 @@ namespace SaveManager
             {
                 var entries = new List<Entry>
                 {
-                    new Entry("🎯", L("IgnoreScopeTooltip"), ScopeLabels()[(int)rule.Scope], "", () =>
+                    new Entry("🎯", L("IgnoreScopeTooltip"), ScopeLabels()[(int)rule.Scope], L("IgnoreScopeTooltip"), () =>
                     {
                         var scope = Pick(L("IgnoreScopeTooltip"), ScopeLabels(), (int)rule.Scope);
                         if (scope < 0) return;
@@ -1329,12 +1391,12 @@ namespace SaveManager
                 };
                 if (rule.Scope == IgnoreScope.OneProfile)
                 {
-                    entries.Add(new Entry("🗂", L("Profiles"), backupService.GetConfigByConfigId(rule.ProfileId)?.GameName ?? "—", "", () =>
+                    entries.Add(new Entry("🗂", L("Profiles"), backupService.GetConfigByConfigId(rule.ProfileId)?.GameName ?? "—", L("IgnoreProfileTooltip"), () =>
                     {
                         if (PickProfileFor(rule)) settings.SaveLocalSettings();
                     }));
                 }
-                entries.Add(new Entry("🗑", L("Delete"), "", "", () =>
+                entries.Add(new Entry("🗑", L("Delete"), "", L("DeleteRuleTooltip"), () =>
                 {
                     if (!Confirm($"{L("Remove")}: {rule.Pattern}?")) return;
                     settings.GlobalExcludeRules.Remove(rule);
@@ -1364,9 +1426,9 @@ namespace SaveManager
                     settings.MaxAutoBackupCount = values[(Array.IndexOf(values, settings.MaxAutoBackupCount) + 1) % values.Length];
                     settings.SaveLocalSettings();
                 }),
-                Toggle("🔔", "SettingShowAutoBackupNotification", settings.ShowAutoBackupNotification, null, v => settings.ShowAutoBackupNotification = v),
+                Toggle("🔔", "SettingShowAutoBackupNotification", settings.ShowAutoBackupNotification, "ShowAutoBackupNotificationTooltip", v => settings.ShowAutoBackupNotification = v),
                 new Entry("🕒", L("Schedules"), (settings.BackupSchedules?.Count ?? 0).ToString(), L("SchedulesHint"), ShowSchedules),
-                Toggle("🏷", "EnableStatusTags", settings.EnableStatusTags, null, v => settings.EnableStatusTags = v),
+                Toggle("🏷", "EnableStatusTags", settings.EnableStatusTags, "EnableStatusTagsTooltip", v => settings.EnableStatusTags = v),
                 Toggle("☁", "EnableCloudSync", settings.CloudSyncEnabled, "DetailCloud", v => settings.CloudSyncEnabled = v),
                 new Entry("🌐", L("CloudProvider"), CloudProviderHelper.GetDisplayName((CloudProvider)settings.CloudProvider), L("DetailCloudProvider"), () =>
                 {
@@ -1374,9 +1436,9 @@ namespace SaveManager
                     settings.SaveLocalSettings();
                 }),
                 Toggle("⭐", "RealtimeSync", settings.RealtimeSyncEnabled, "DetailRealtime", v => settings.RealtimeSyncEnabled = v),
-                Toggle("🚀", "SyncConfigOnApplicationStart", settings.SyncConfigOnApplicationStart, null, v => settings.SyncConfigOnApplicationStart = v),
-                Toggle("⏳", "SyncConfigInBackground", settings.SyncConfigInBackground, null, v => settings.SyncConfigInBackground = v),
-                Toggle("🔄", "RestoreOnGameReinstall", settings.RestoreOnGameReinstall, null, v => settings.RestoreOnGameReinstall = v),
+                Toggle("🚀", "SyncConfigOnApplicationStart", settings.SyncConfigOnApplicationStart, "SyncConfigOnApplicationStartTooltip", v => settings.SyncConfigOnApplicationStart = v),
+                Toggle("⏳", "SyncConfigInBackground", settings.SyncConfigInBackground, "SyncConfigInBackgroundTooltip", v => settings.SyncConfigInBackground = v),
+                Toggle("🔄", "RestoreOnGameReinstall", settings.RestoreOnGameReinstall, "RestoreOnGameReinstallTooltip", v => settings.RestoreOnGameReinstall = v),
                 Toggle("🗂", "EnableProfiles", settings.EnableProfiles, "DetailEnableProfiles", v => settings.EnableProfiles = v),
                 new Entry("🚫", L("GlobalIgnoreTitle"), settings.GlobalExcludeRules.Count.ToString(), L("GlobalIgnoreHint"), ShowGlobalIgnorePatterns),
                 new Entry("💾", L("BackupFolder"), "", backupService.BackupsPath, () =>

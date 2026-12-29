@@ -1667,15 +1667,115 @@ namespace SaveManager.Services
             }
         }
 
-        /// <summary>Executa a busca acima para todos os jogos e perfis.</summary>
-        public int RegisterAllUntrackedBackups()
+        /// <summary>
+        /// Executa a busca acima para todos os jogos e perfis e, se houver um resolvedor, também procura backups
+        /// "perdidos" em pastas que já não pertencem a nenhum jogo configurado (ver RegisterLostBackups).
+        /// </summary>
+        public int RegisterAllUntrackedBackups(Func<string, GameSaveConfig> resolveByGameName = null)
         {
             var total = 0;
             foreach (var config in GetAllGameConfigs())
             {
                 total += RegisterUntrackedBackups(config.ConfigId);
             }
+            if (resolveByGameName != null) total += RegisterLostBackups(resolveByGameName);
             return total;
+        }
+
+        /// <summary>
+        /// Procura .zip em pastas de backup que não pertencem a nenhum jogo/perfil configurado (por exemplo,
+        /// o id do jogo mudou). Lê o "GameName" do backup_info.json de cada zip e, se o resolvedor devolver
+        /// uma configuração para esse nome, registra o backup nela. O arquivo continua onde está.
+        /// </summary>
+        public int RegisterLostBackups(Func<string, GameSaveConfig> resolveByGameName)
+        {
+            lock (fileLock)
+            {
+                var added = 0;
+                try
+                {
+                    var root = GetEffectiveBackupRoot(Guid.Empty);
+                    if (!Directory.Exists(root)) return 0;
+
+                    var all = GetAllGameConfigs();
+                    var owned = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var known = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var config in all)
+                    {
+                        owned.Add(Path.GetFullPath(GetGameBackupDirectory(config.ConfigId, config.GameName)));
+                        owned.Add(Path.GetFullPath(Path.Combine(root, config.ConfigId.ToString())));
+                        foreach (var gameId in config.GameIds) owned.Add(Path.GetFullPath(Path.Combine(root, gameId.ToString())));
+                        foreach (var backup in GetBackupsByConfigId(config.ConfigId))
+                        {
+                            known.Add(Path.GetFullPath(GetFullBackupPath(backup.BackupFilePath)));
+                        }
+                    }
+
+                    foreach (var dir in Directory.GetDirectories(root))
+                    {
+                        var fullDir = Path.GetFullPath(dir);
+                        if (owned.Contains(fullDir)) continue;
+                        if (string.Equals(Path.GetFileName(fullDir), "Profiles", StringComparison.OrdinalIgnoreCase)) continue;
+
+                        foreach (var file in Directory.GetFiles(fullDir, "*.zip"))
+                        {
+                            var full = Path.GetFullPath(file);
+                            if (known.Contains(full)) continue;
+
+                            var name = TryReadGameNameFromZip(full);
+                            if (string.IsNullOrWhiteSpace(name)) continue;
+
+                            var config = resolveByGameName(name);
+                            if (config == null)
+                            {
+                                logger.Info($"Lost backup for unknown game '{name}': {full}");
+                                continue;
+                            }
+
+                            var backup = TryReadBackupFromZip(config, full);
+                            if (backup == null) continue;
+
+                            lock (dataLock)
+                            {
+                                if (!gameBackups.ContainsKey(config.ConfigId)) gameBackups[config.ConfigId] = new List<SaveBackup>();
+                                gameBackups[config.ConfigId].Add(backup);
+                            }
+                            known.Add(full);
+                            added++;
+                            logger.Info($"Recovered lost backup for {config.GameName}: {full}");
+                        }
+                    }
+                }
+                catch (Exception ex)
+                {
+                    logger.Warn(ex, "Failed to scan for lost backups");
+                }
+
+                if (added > 0) SaveData();
+                return added;
+            }
+        }
+
+        private string TryReadGameNameFromZip(string zipPath)
+        {
+            try
+            {
+                using (var zip = ZipFile.OpenRead(zipPath))
+                {
+                    if (zip.GetEntry("__save_paths__.json") == null) return null;
+                    var infoEntry = zip.GetEntry("backup_info.json");
+                    if (infoEntry == null) return null;
+                    using (var reader = new StreamReader(infoEntry.Open()))
+                    {
+                        return Playnite.SDK.Data.Serialization.FromJson<BackupInfo>(reader.ReadToEnd())?.GameName;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.Warn(ex, $"Could not read backup_info.json from {zipPath}");
+                return null;
+            }
         }
 
         private SaveBackup TryReadBackupFromZip(GameSaveConfig config, string zipPath)
